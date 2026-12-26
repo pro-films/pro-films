@@ -132,19 +132,38 @@ void main() {
       expect(random.id, isNot('gcr_01'));
     });
 
-    test('every template and photo pose references a valid asset path', () {
+    test('every template has a unique HD MP4 URL and all 36 photo poses are valid', () {
+      final seenVideoUrls = <String>{};
       for (final template in CinemaLibrary.templates) {
         expect(template.coverAsset, startsWith('assets/images/scenes/'));
         expect(template.coverAsset, endsWith('.jpg'));
+        expect(
+          template.previewVideoUrl,
+          startsWith('https://assets.mixkit.co/videos/'),
+        );
+        expect(template.previewVideoUrl, endsWith('.mp4'));
+        expect(
+          seenVideoUrls.add(template.previewVideoUrl),
+          isTrue,
+          reason: 'Duplicate video URL: ${template.previewVideoUrl}',
+        );
       }
 
-      expect(CinemaLibrary.poses.length, 16);
+      expect(CinemaLibrary.poses.length, 36);
       final seenPoseIds = <String>{};
       for (final pose in CinemaLibrary.poses) {
         expect(seenPoseIds.add(pose.id), isTrue);
         expect(pose.imageAsset, startsWith('assets/images/poses/'));
         expect(pose.imageAsset, endsWith('.jpg'));
         expect(pose.cueHint, isNotEmpty);
+      }
+
+      for (final category in PoseCategory.values) {
+        expect(
+          CinemaLibrary.posesByCategory(category).length,
+          greaterThanOrEqualTo(2),
+          reason: '${category.label} must have >= 2 poses',
+        );
       }
     });
   });

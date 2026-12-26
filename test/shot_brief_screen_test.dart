@@ -18,9 +18,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 420));
   }
 
-  group('ShotBriefScreen 2.0 (3D Character Studio & Preview)', () {
+  group('ShotBriefScreen 4.0 (Real Video Preview & 3D Character Studio)', () {
     testWidgets(
-        'renders 3D Stage on 390x844 mobile viewport and toggles Preview / speed / play',
+        'defaults to Preview on 390x844 mobile viewport and toggles 3D Stage / speed / play',
         (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -28,26 +28,12 @@ void main() {
 
       await openFeaturedBrief(tester);
 
-      expect(find.text('3D Stage'), findsOneWidget);
       expect(find.text('Preview'), findsOneWidget);
-      expect(find.text('Orbit'), findsOneWidget);
-      expect(find.text('Lens POV'), findsOneWidget);
-      expect(find.text('Top'), findsOneWidget);
+      expect(find.text('3D Stage'), findsOneWidget);
+      expect(find.text('Lens POV'), findsNothing);
       expect(find.text('Open Camera'), findsOneWidget);
 
-      // Switch 3D camera presets
-      await tester.tap(find.text('Lens POV'));
-      await tester.pump(const Duration(milliseconds: 160));
-      await tester.tap(find.text('Top'));
-      await tester.pump(const Duration(milliseconds: 160));
-
-      // Switch to real footage Preview mode
-      await tester.tap(find.text('Preview'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 320));
-      expect(find.text('Lens POV'), findsNothing);
-
-      // Toggle speed & play/pause
+      // Toggle speed & play/pause inside Preview mode
       await tester.tap(find.text('1x'));
       await tester.pump(const Duration(milliseconds: 160));
       expect(find.text('0.5x'), findsOneWidget);
@@ -55,6 +41,20 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Pause'));
       await tester.pump(const Duration(milliseconds: 160));
       expect(find.bySemanticsLabel('Play'), findsOneWidget);
+
+      // Switch to upgraded 3D Stage
+      await tester.tap(find.text('3D Stage'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 320));
+      expect(find.text('Orbit'), findsOneWidget);
+      expect(find.text('Lens POV'), findsOneWidget);
+      expect(find.text('Top'), findsOneWidget);
+
+      // Switch 3D camera presets
+      await tester.tap(find.text('Lens POV'));
+      await tester.pump(const Duration(milliseconds: 160));
+      await tester.tap(find.text('Top'));
+      await tester.pump(const Duration(milliseconds: 160));
     });
 
     testWidgets('switches shots on photo strip and opens Show Friend cue card',

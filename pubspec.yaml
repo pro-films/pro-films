@@ -18,6 +18,7 @@ dependencies:
   gal: ^3.0.2
   path_provider: ^2.1.6
   lucide_icons_flutter: ^4.0.5
+  video_player: ^2.11.1
 
 dev_dependencies:
   flutter_test:

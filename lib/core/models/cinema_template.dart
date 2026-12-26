@@ -9,6 +9,7 @@ class CinemaTemplate {
     required this.title,
     required this.subtitle,
     required this.coverAsset,
+    required this.previewVideoUrl,
     required this.occasion,
     required this.difficulty,
     required this.aspectRatio,
@@ -23,8 +24,11 @@ class CinemaTemplate {
   final String title;
   final String subtitle;
 
-  /// Bundled photorealistic cover still displayed across cards and animated previews.
+  /// Bundled photorealistic cover still displayed as poster and offline fallback.
   final String coverAsset;
+
+  /// Direct HD looping MP4 preview URL streamed in Hero, Brief, and Shot Dice.
+  final String previewVideoUrl;
   final OccasionCategory occasion;
   final ShotDifficulty difficulty;
   final CinemaAspectRatio aspectRatio;

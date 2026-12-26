@@ -2,6 +2,8 @@
 enum PoseCategory {
   portrait('Portrait'),
   street('Street'),
+  seated('Seated'),
+  mirror('Mirror'),
   cafe('Café'),
   couples('Couples'),
   night('Night'),

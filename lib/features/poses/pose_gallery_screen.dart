@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/theme.dart';
+import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
 
@@ -119,7 +120,7 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          'Ghost Overlay',
+                          '${poses.length} poses · Ghost',
                           style: CinemaTypography.bodySecondary.copyWith(
                             fontSize: 11.5,
                             color: CinemaColors.crispOffWhite,
@@ -142,7 +143,7 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
                   onChanged: (v) => setState(() => _query = v),
                   style: CinemaTypography.bodyPrimary,
                   decoration: InputDecoration(
-                    hintText: 'Search 16 poses...',
+                    hintText: 'Search ${CinemaLibrary.poses.length} poses...',
                     prefixIcon: const Icon(
                       LucideIcons.search,
                       size: 16,

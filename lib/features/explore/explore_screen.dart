@@ -7,8 +7,8 @@ import '../../core/models/models.dart';
 import '../../core/theme/theme.dart';
 import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
-import '../../shared/widgets/animated_footage_preview.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
+import '../../shared/widgets/real_video_preview.dart';
 
 /// Visual-first **Cinema Feed** — full-bleed animated cinema footage hero,
 /// effortless pill occasion filters, and a clean 2-column poster gallery.
@@ -443,10 +443,12 @@ class _VisualHeroCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Live animated real-footage cinema still
-            AnimatedFootagePreview(
-              imageAsset: template.coverAsset,
+            // Live looping HD MP4 preview with seamless poster fallback
+            RealVideoPreview(
+              videoUrl: template.previewVideoUrl,
+              posterAsset: template.coverAsset,
               movementType: template.signatureMovement,
+              showLiveBadge: true,
             ),
 
             // Smooth atmospheric gradient scrim for effortless legibility
@@ -758,11 +760,13 @@ class _VisualShotDiceSheetState extends State<_VisualShotDiceSheet> {
         children: [
           SizedBox(
             height: 220,
-            child: AnimatedFootagePreview(
+            child: RealVideoPreview(
               key: ValueKey<String>(_shot.id),
-              imageAsset: cover,
+              videoUrl: CinemaLibrary.previewVideoUrlForShot(_shot),
+              posterAsset: cover,
               movementType: _shot.movementType,
               borderRadius: CinemaSpacing.radius18,
+              showLiveBadge: true,
             ),
           ),
           const SizedBox(height: 14),

@@ -35,7 +35,7 @@ abstract final class CinemaLibrary {
     ...kExpansionTemplates,
   ];
 
-  /// All 8 curated editorial photo poses for the blurred-pose camera studio.
+  /// All 36 curated editorial photo poses for the blurred-pose camera studio.
   static const List<PhotoPose> poses = kPhotoPoses;
 
   /// Lookup pose by ID.
@@ -60,6 +60,16 @@ abstract final class CinemaLibrary {
       }
     }
     return featuredTemplate.coverAsset;
+  }
+
+  /// Resolve the HD looping MP4 preview URL associated with a given [ShotSpec].
+  static String previewVideoUrlForShot(ShotSpec shot) {
+    for (final tpl in templates) {
+      if (tpl.shots.any((s) => s.id == shot.id)) {
+        return tpl.previewVideoUrl;
+      }
+    }
+    return featuredTemplate.previewVideoUrl;
   }
 
   /// The primary hero template displayed at the top of the Cinema Deck.

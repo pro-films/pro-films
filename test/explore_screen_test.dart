@@ -58,7 +58,9 @@ void main() {
 
       await tester.tap(find.text('Poses'));
       await pumpFrames(tester);
-      expect(find.text('Ghost Overlay'), findsOneWidget);
+      expect(find.text('36 poses · Ghost'), findsOneWidget);
+      expect(find.text('Seated'), findsOneWidget);
+      expect(find.text('Mirror'), findsOneWidget);
       expect(find.text('Over Shoulder'), findsOneWidget);
       expect(find.text('Window Sip'), findsOneWidget);
 

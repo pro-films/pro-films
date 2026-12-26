@@ -9,9 +9,9 @@ import '../../core/models/models.dart';
 import '../../core/theme/theme.dart';
 import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
-import '../../shared/widgets/animated_footage_preview.dart';
 import '../../shared/widgets/character_3d_stage.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
+import '../../shared/widgets/real_video_preview.dart';
 import 'widgets/talent_cue_card_modal.dart';
 
 enum _StageMode { preview, stage3d }
@@ -50,7 +50,7 @@ class _ShotBriefScreenState extends ConsumerState<ShotBriefScreen>
   late ShotSpec _activeShot;
   late final AnimationController _playbackController;
 
-  _StageMode _stageMode = _StageMode.stage3d;
+  _StageMode _stageMode = _StageMode.preview;
   Stage3DViewPreset _viewPreset = Stage3DViewPreset.orbit;
   bool _isPlaying = true;
   double _speed = 1.0;
@@ -189,10 +189,18 @@ class _ShotBriefScreenState extends ConsumerState<ShotBriefScreen>
                           key: ValueKey<String>('prev-${_activeShot.id}'),
                           fit: StackFit.expand,
                           children: [
-                            AnimatedFootagePreview(
-                              imageAsset: coverAsset,
+                            RealVideoPreview(
+                              key: ValueKey<String>('vid-${_activeShot.id}'),
+                              videoUrl: _template?.previewVideoUrl ??
+                                  CinemaLibrary.previewVideoUrlForShot(
+                                    _activeShot,
+                                  ),
+                              posterAsset: coverAsset,
                               movementType: _activeShot.movementType,
+                              isPlaying: _isPlaying,
+                              playbackSpeed: _speed,
                               externalAnimation: _playbackController,
+                              showLiveBadge: true,
                             ),
                             const DecoratedBox(
                               decoration: BoxDecoration(

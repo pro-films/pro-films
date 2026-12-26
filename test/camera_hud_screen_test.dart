@@ -107,12 +107,19 @@ void main() {
       addTearDown(container.dispose);
       await pumpFrames(tester, ms: 220);
 
-      // Open Ghost opacity + blur controls + blend/guide toggles
+      // Open Ghost opacity + blur controls + blur presets + blend/guide toggles
       await tester.tap(find.bySemanticsLabel('Ghost controls'));
       await pumpFrames(tester, ms: 180);
       expect(find.text('Ghost'), findsOneWidget);
       expect(find.text('Blur'), findsOneWidget);
+      expect(find.text('Soft'), findsOneWidget);
+      expect(find.text('Dreamy'), findsOneWidget);
+      expect(find.text('Mist'), findsOneWidget);
       expect(find.text('Blend: Glow'), findsOneWidget);
+      await tester.tap(find.text('Dreamy'));
+      await pumpFrames(tester, ms: 100);
+      await tester.tap(find.text('Mist'));
+      await pumpFrames(tester, ms: 100);
       await tester.tap(find.text('Blend: Glow'));
       await pumpFrames(tester, ms: 100);
       expect(find.text('Blend: Soft'), findsOneWidget);

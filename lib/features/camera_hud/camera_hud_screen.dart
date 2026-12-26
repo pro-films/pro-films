@@ -70,8 +70,8 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
   bool _showShutterFlash = false;
   String? _savedBanner;
 
-  double _ghostOpacity = 0.44;
-  double _ghostBlur = 5.5;
+  double _ghostOpacity = 0.48;
+  double _ghostBlur = 12.0;
   bool _ghostScreenGlow = true;
   bool _useFootageGhost = false;
 
@@ -440,9 +440,9 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                           opacity: _ghostOpacity.clamp(0.0, 0.9),
                           child: ImageFiltered(
                             imageFilter: ImageFilter.blur(
-                              sigmaX: _ghostBlur.clamp(0.0, 18.0),
-                              sigmaY: _ghostBlur.clamp(0.0, 18.0),
-                              tileMode: TileMode.clamp,
+                              sigmaX: _ghostBlur.clamp(0.0, 32.0),
+                              sigmaY: _ghostBlur.clamp(0.0, 32.0),
+                              tileMode: TileMode.mirror,
                             ),
                             child: AnimatedFootagePreview(
                               imageAsset:
@@ -467,20 +467,33 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
             IgnorePointer(
               child: Opacity(
                 opacity: _ghostOpacity.clamp(0.0, 0.90),
-                child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(
-                    sigmaX: _ghostBlur.clamp(0.0, 18.0),
-                    sigmaY: _ghostBlur.clamp(0.0, 18.0),
-                    tileMode: TileMode.clamp,
-                  ),
-                  child: Image.asset(
-                    _activePose.imageAsset,
-                    fit: BoxFit.cover,
-                    color: _ghostScreenGlow ? const Color(0xFFFFFFFF) : null,
-                    colorBlendMode: _ghostScreenGlow
-                        ? BlendMode.modulate
-                        : BlendMode.srcOver,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => const RadialGradient(
+                    center: Alignment.center,
+                    radius: 0.72,
+                    colors: <Color>[
+                      Color(0xFFFFFFFF),
+                      Color(0xF0FFFFFF),
+                      Color(0x00FFFFFF),
+                    ],
+                    stops: <double>[0.0, 0.64, 1.0],
+                  ).createShader(bounds),
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(
+                      sigmaX: _ghostBlur.clamp(0.0, 32.0),
+                      sigmaY: _ghostBlur.clamp(0.0, 32.0),
+                      tileMode: TileMode.mirror,
+                    ),
+                    child: Image.asset(
+                      _activePose.imageAsset,
+                      fit: BoxFit.cover,
+                      color: _ghostScreenGlow ? const Color(0xFFFFFFFF) : null,
+                      colorBlendMode: _ghostScreenGlow
+                          ? BlendMode.modulate
+                          : BlendMode.srcOver,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
@@ -756,11 +769,36 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                                 label: 'Blur',
                                 value: _ghostBlur,
                                 min: 0.0,
-                                max: 16.0,
+                                max: 30.0,
                                 onChanged: (v) =>
                                     setState(() => _ghostBlur = v),
                               ),
                               const SizedBox(height: 6),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    for (final ({String label, double sigma}) p
+                                        in const [
+                                      (label: 'Light', sigma: 6.0),
+                                      (label: 'Soft', sigma: 12.0),
+                                      (label: 'Dreamy', sigma: 20.0),
+                                      (label: 'Mist', sigma: 28.0),
+                                    ]) ...[
+                                      _MiniCamPill(
+                                        label: p.label,
+                                        active: (_ghostBlur - p.sigma).abs() < 2.2,
+                                        onTap: () {
+                                          CinemaHaptics.tick();
+                                          setState(() => _ghostBlur = p.sigma);
+                                        },
+                                      ),
+                                      const SizedBox(width: 6),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
@@ -805,8 +843,34 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                           onClose: () => setState(() => _showMoodDial = false),
                         ),
 
-                      // Pose carousel (in Pose Mode)
+                      // Pose cue pill + carousel (in Pose Mode)
                       if (_mode == CameraCaptureMode.pose) ...[
+                        Center(
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xA608080A),
+                              borderRadius: CinemaSpacing.radiusPill,
+                              border: Border.all(
+                                color: CinemaColors.glassBorder,
+                                width: 0.75,
+                              ),
+                            ),
+                            child: Text(
+                              '${_activePose.title} · ${_activePose.cueHint}',
+                              style: CinemaTypography.bodyPrimary.copyWith(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
                         SizedBox(
                           height: 62,
                           child: ListView.separated(
