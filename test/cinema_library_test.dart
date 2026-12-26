@@ -16,8 +16,9 @@ void main() {
       }
     });
 
-    test('contains >= 12 templates with 3-5 unique shots each', () {
-      expect(CinemaLibrary.templates.length, greaterThanOrEqualTo(12));
+    test('contains >= 20 templates with 3-5 unique shots each', () {
+      expect(CinemaLibrary.templates.length, 20);
+      expect(CinemaLibrary.allShots.length, 66);
 
       final seenShotIds = <String>{};
       for (final template in CinemaLibrary.templates) {
@@ -75,8 +76,8 @@ void main() {
       }
     });
 
-    test('defines 6 valid 20-element ColorFilter LUT matrices', () {
-      expect(CinemaLibrary.colorMoods.length, 6);
+    test('defines 12 valid 20-element ColorFilter LUT matrices', () {
+      expect(CinemaLibrary.colorMoods.length, 12);
 
       for (final mood in CinemaLibrary.colorMoods) {
         expect(mood.matrix.length, 20, reason: '${mood.name} must have 20 values');
@@ -137,7 +138,7 @@ void main() {
         expect(template.coverAsset, endsWith('.jpg'));
       }
 
-      expect(CinemaLibrary.poses.length, 8);
+      expect(CinemaLibrary.poses.length, 16);
       final seenPoseIds = <String>{};
       for (final pose in CinemaLibrary.poses) {
         expect(seenPoseIds.add(pose.id), isTrue);

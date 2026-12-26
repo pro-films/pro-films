@@ -4,12 +4,14 @@ import '../core/models/models.dart';
 import 'camera_movements_data.dart';
 import 'color_moods_data.dart';
 import 'photo_poses_data.dart';
+import 'templates_expansion.dart';
 import 'templates_portraits_motors_events.dart';
 import 'templates_urban_cafe_travel.dart';
 
 export 'camera_movements_data.dart';
 export 'color_moods_data.dart';
 export 'photo_poses_data.dart';
+export 'templates_expansion.dart';
 export 'templates_portraits_motors_events.dart';
 export 'templates_urban_cafe_travel.dart';
 
@@ -26,10 +28,11 @@ abstract final class CinemaLibrary {
   /// All 6 calibrated live LUT presets (`ColorFilter.matrix`).
   static const List<ColorMoodPreset> colorMoods = kColorMoodPresets;
 
-  /// All 12 curated multi-shot templates (3–4 shots each = 42 total shots).
+  /// All 20 curated multi-shot templates (3–4 shots each = 66 total shots).
   static const List<CinemaTemplate> templates = <CinemaTemplate>[
     ...kUrbanCafeTravelTemplates,
     ...kPortraitsMotorsEventsTemplates,
+    ...kExpansionTemplates,
   ];
 
   /// All 8 curated editorial photo poses for the blurred-pose camera studio.

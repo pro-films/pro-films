@@ -2,10 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../core/models/models.dart';
 
-/// Six calibrated film-emulation LUT presets rendered via `ColorFilter.matrix`.
+/// Twelve calibrated film-emulation LUT presets rendered via `ColorFilter.matrix`.
 /// Every matrix is exactly 20 values (4x5 RGBA transform with row 4 = alpha).
 const List<ColorMoodPreset> kColorMoodPresets = <ColorMoodPreset>[
-  // 1. RAW Clean — Neutral optical identity pass-through.
+  // 1. RAW Clean
   ColorMoodPreset(
     id: 'raw_clean',
     name: 'RAW Clean',
@@ -27,7 +27,7 @@ const List<ColorMoodPreset> kColorMoodPresets = <ColorMoodPreset>[
     ],
   ),
 
-  // 2. Kodak Warm 2383 — Golden midtones, rolled amber highlights, teal-charcoal shadow floor.
+  // 2. Kodak Warm 2383
   ColorMoodPreset(
     id: 'kodak_2383',
     name: 'Kodak Warm 2383',
@@ -49,7 +49,7 @@ const List<ColorMoodPreset> kColorMoodPresets = <ColorMoodPreset>[
     ],
   ),
 
-  // 3. Tokyo Cyber Night — Cool cyan shadows, crisp contrast, electric magenta-amber highlight split.
+  // 3. Tokyo Cyber Night
   ColorMoodPreset(
     id: 'tokyo_cyber',
     name: 'Tokyo Cyber Night',
@@ -71,7 +71,7 @@ const List<ColorMoodPreset> kColorMoodPresets = <ColorMoodPreset>[
     ],
   ),
 
-  // 4. Noir Contrast — Silver-halide high-contrast monochrome (Rec.709 luminance weights).
+  // 4. Noir Contrast
   ColorMoodPreset(
     id: 'noir_contrast',
     name: 'Noir Contrast',
@@ -93,7 +93,7 @@ const List<ColorMoodPreset> kColorMoodPresets = <ColorMoodPreset>[
     ],
   ),
 
-  // 5. Faded Vintage 16mm — Lifted matte black floor, desaturated warmth, nostalgic halation feel.
+  // 5. Faded Vintage 16mm
   ColorMoodPreset(
     id: 'vintage_16mm',
     name: 'Faded Vintage 16mm',
@@ -115,7 +115,7 @@ const List<ColorMoodPreset> kColorMoodPresets = <ColorMoodPreset>[
     ],
   ),
 
-  // 6. Moody Emerald — Rich forest-cyan cast reminiscent of late-night anamorphic thrillers.
+  // 6. Moody Emerald
   ColorMoodPreset(
     id: 'moody_emerald',
     name: 'Moody Emerald',
@@ -133,6 +133,138 @@ const List<ColorMoodPreset> kColorMoodPresets = <ColorMoodPreset>[
       0.88, 0.04, -0.02, 0.0, -4.0,
       0.04, 1.08, 0.04, 0.0, 4.0,
       -0.02, 0.10, 0.94, 0.0, -2.0,
+      0.00, 0.00, 0.00, 1.0, 0.0,
+    ],
+  ),
+
+  // 7. Cinestill 800T
+  ColorMoodPreset(
+    id: 'cinestill_800t',
+    name: 'Cinestill 800T',
+    shortCode: '800T',
+    filmStockRef: 'VISION3 HALATION 800T',
+    kelvinLabel: '3200K',
+    description:
+        'Tungsten-balanced midnight blues with subtle crimson halation glow on streetlamps and neon.',
+    swatchColors: <Color>[
+      Color(0xFF0C1826),
+      Color(0xFF29608A),
+      Color(0xFFE05245),
+    ],
+    matrix: <double>[
+      1.04, -0.02, 0.06, 0.0, -2.0,
+      -0.02, 1.00, 0.08, 0.0, -2.0,
+      0.04, 0.08, 1.18, 0.0, 10.0,
+      0.00, 0.00, 0.00, 1.0, 0.0,
+    ],
+  ),
+
+  // 8. Golden Desert
+  ColorMoodPreset(
+    id: 'golden_desert',
+    name: 'Golden Desert',
+    shortCode: 'DUNE',
+    filmStockRef: 'PORTRA 400 WARM',
+    kelvinLabel: '5400K',
+    description:
+        'Sun-baked ochre sand tones, warm creamy highlights, and soft cinema-grade shadow compression.',
+    swatchColors: <Color>[
+      Color(0xFF3A281A),
+      Color(0xFFC48B4A),
+      Color(0xFFF5D8A8),
+    ],
+    matrix: <double>[
+      1.16, 0.06, -0.04, 0.0, 10.0,
+      0.04, 1.06, -0.02, 0.0, 6.0,
+      -0.04, 0.02, 0.80, 0.0, -6.0,
+      0.00, 0.00, 0.00, 1.0, 0.0,
+    ],
+  ),
+
+  // 9. Fuji Velvia
+  ColorMoodPreset(
+    id: 'fuji_velvia',
+    name: 'Fuji Velvia',
+    shortCode: 'VELV',
+    filmStockRef: 'VELVIA 50 SLIDE',
+    kelvinLabel: '5500K',
+    description:
+        'Vivid landscape slide emulsion amplifying coastal teals, crisp skies, and punchy contrast.',
+    swatchColors: <Color>[
+      Color(0xFF0E2933),
+      Color(0xFF28828F),
+      Color(0xFFE3A668),
+    ],
+    matrix: <double>[
+      1.18, -0.06, -0.04, 0.0, -8.0,
+      -0.04, 1.16, -0.02, 0.0, -6.0,
+      -0.02, -0.04, 1.22, 0.0, -4.0,
+      0.00, 0.00, 0.00, 1.0, 0.0,
+    ],
+  ),
+
+  // 10. Teal & Orange
+  ColorMoodPreset(
+    id: 'teal_orange',
+    name: 'Teal & Orange',
+    shortCode: 'T&O',
+    filmStockRef: 'BLOCKBUSTER LUT',
+    kelvinLabel: '4500K',
+    description:
+        'Classic complementary theatrical separation pushing shadows teal while skin pops warm amber.',
+    swatchColors: <Color>[
+      Color(0xFF0A2A32),
+      Color(0xFF1F7A8C),
+      Color(0xFFF08A3C),
+    ],
+    matrix: <double>[
+      1.14, 0.02, -0.08, 0.0, 6.0,
+      -0.02, 1.04, 0.02, 0.0, 0.0,
+      -0.08, 0.06, 1.12, 0.0, 4.0,
+      0.00, 0.00, 0.00, 1.0, 0.0,
+    ],
+  ),
+
+  // 11. Arctic Silver
+  ColorMoodPreset(
+    id: 'arctic_silver',
+    name: 'Arctic Silver',
+    shortCode: 'ARCT',
+    filmStockRef: 'BLEACH BYPASS',
+    kelvinLabel: '6200K',
+    description:
+        'Steely desaturated metallic grade built for concrete garages, chrome bodywork, and sharp rain.',
+    swatchColors: <Color>[
+      Color(0xFF15191F),
+      Color(0xFF6B7785),
+      Color(0xFFDCE3EC),
+    ],
+    matrix: <double>[
+      0.72, 0.24, 0.08, 0.0, -10.0,
+      0.16, 0.80, 0.10, 0.0, -8.0,
+      0.14, 0.22, 0.84, 0.0, -2.0,
+      0.00, 0.00, 0.00, 1.0, 0.0,
+    ],
+  ),
+
+  // 12. Velvet Rose
+  ColorMoodPreset(
+    id: 'velvet_rose',
+    name: 'Velvet Rose',
+    shortCode: 'ROSE',
+    filmStockRef: 'CINEMA DUSK 200',
+    kelvinLabel: '4400K',
+    description:
+        'Soft rose-tinted twilight warmth ideal for rooftop sunsets, portraits, and dreamy dusk reels.',
+    swatchColors: <Color>[
+      Color(0xFF281A24),
+      Color(0xFF9C5E74),
+      Color(0xFFF2C2C6),
+    ],
+    matrix: <double>[
+      1.10, 0.04, 0.04, 0.0, 8.0,
+      -0.02, 0.94, 0.02, 0.0, 2.0,
+      0.04, 0.00, 1.02, 0.0, 8.0,
       0.00, 0.00, 0.00, 1.0, 0.0,
     ],
   ),

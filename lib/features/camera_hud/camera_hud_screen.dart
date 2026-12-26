@@ -72,6 +72,8 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
 
   double _ghostOpacity = 0.44;
   double _ghostBlur = 5.5;
+  bool _ghostScreenGlow = true;
+  bool _useFootageGhost = false;
 
   late final CameraSessionController _cameraController;
   late final HorizonSensorController _horizonController;
@@ -431,12 +433,36 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
 
           // 2. Active Mode Blurred Ghost Overlay
           if (_mode == CameraCaptureMode.video)
-            Blurred3DCameraGhostOverlay(
-              shot: _activeShot,
-              animation: isRecording ? _takeController : _guideController,
-              opacity: _ghostOpacity,
-              blurSigma: _ghostBlur,
-            )
+            _useFootageGhost
+                ? (_ghostOpacity > 0.01
+                    ? IgnorePointer(
+                        child: Opacity(
+                          opacity: _ghostOpacity.clamp(0.0, 0.9),
+                          child: ImageFiltered(
+                            imageFilter: ImageFilter.blur(
+                              sigmaX: _ghostBlur.clamp(0.0, 18.0),
+                              sigmaY: _ghostBlur.clamp(0.0, 18.0),
+                              tileMode: TileMode.clamp,
+                            ),
+                            child: AnimatedFootagePreview(
+                              imageAsset:
+                                  CinemaLibrary.coverAssetForShot(_activeShot),
+                              movementType: _activeShot.movementType,
+                              externalAnimation: isRecording
+                                  ? _takeController
+                                  : _guideController,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink())
+                : Blurred3DCameraGhostOverlay(
+                    shot: _activeShot,
+                    animation: isRecording ? _takeController : _guideController,
+                    opacity: _ghostOpacity,
+                    blurSigma: _ghostBlur,
+                    screenGlow: _ghostScreenGlow,
+                  )
           else if (_ghostOpacity > 0.01)
             IgnorePointer(
               child: Opacity(
@@ -450,7 +476,10 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                   child: Image.asset(
                     _activePose.imageAsset,
                     fit: BoxFit.cover,
-                    colorBlendMode: BlendMode.screen,
+                    color: _ghostScreenGlow ? const Color(0xFFFFFFFF) : null,
+                    colorBlendMode: _ghostScreenGlow
+                        ? BlendMode.modulate
+                        : BlendMode.srcOver,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
@@ -730,6 +759,37 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                                 max: 16.0,
                                 onChanged: (v) =>
                                     setState(() => _ghostBlur = v),
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  if (_mode == CameraCaptureMode.video) ...[
+                                    _MiniCamPill(
+                                      label: _useFootageGhost
+                                          ? 'Guide: Footage'
+                                          : 'Guide: 3D',
+                                      active: !_useFootageGhost,
+                                      onTap: () {
+                                        CinemaHaptics.tick();
+                                        setState(() => _useFootageGhost =
+                                            !_useFootageGhost);
+                                      },
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  _MiniCamPill(
+                                    label: _ghostScreenGlow
+                                        ? 'Blend: Glow'
+                                        : 'Blend: Soft',
+                                    active: _ghostScreenGlow,
+                                    onTap: () {
+                                      CinemaHaptics.tick();
+                                      setState(() =>
+                                          _ghostScreenGlow = !_ghostScreenGlow);
+                                    },
+                                  ),
+                                ],
                               ),
                             ],
                           ),

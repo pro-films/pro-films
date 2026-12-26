@@ -30,23 +30,31 @@ void main() {
 
       expect(find.text('3D Stage'), findsOneWidget);
       expect(find.text('Preview'), findsOneWidget);
-      expect(find.text('Drag to orbit'), findsOneWidget);
+      expect(find.text('Orbit'), findsOneWidget);
+      expect(find.text('Lens POV'), findsOneWidget);
+      expect(find.text('Top'), findsOneWidget);
       expect(find.text('Open Camera'), findsOneWidget);
+
+      // Switch 3D camera presets
+      await tester.tap(find.text('Lens POV'));
+      await tester.pump(const Duration(milliseconds: 160));
+      await tester.tap(find.text('Top'));
+      await tester.pump(const Duration(milliseconds: 160));
 
       // Switch to real footage Preview mode
       await tester.tap(find.text('Preview'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 320));
-      expect(find.text('Drag to orbit'), findsNothing);
+      expect(find.text('Lens POV'), findsNothing);
 
       // Toggle speed & play/pause
       await tester.tap(find.text('1x'));
       await tester.pump(const Duration(milliseconds: 160));
       expect(find.text('0.5x'), findsOneWidget);
 
-      await tester.tap(find.text('Pause'));
+      await tester.tap(find.bySemanticsLabel('Pause'));
       await tester.pump(const Duration(milliseconds: 160));
-      expect(find.text('Play'), findsOneWidget);
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
     });
 
     testWidgets('switches shots on photo strip and opens Show Friend cue card',

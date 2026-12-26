@@ -13,8 +13,23 @@ import '../../shared/widgets/cinema_tactile_pressable.dart';
 /// Visual-first **Cinema Feed** — full-bleed animated cinema footage hero,
 /// effortless pill occasion filters, and a clean 2-column poster gallery.
 /// Zero developer boxes, zero wireframes, zero walls of text.
-class ExploreScreen extends ConsumerWidget {
+class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
+
+  @override
+  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends ConsumerState<ExploreScreen> {
+  bool _showSearch = false;
+  String _query = '';
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   static String _shortOccasionLabel(OccasionCategory occasion) {
     return switch (occasion) {
@@ -59,16 +74,29 @@ class ExploreScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final OccasionCategory? selected = ref.watch(selectedOccasionProvider);
-    final List<CinemaTemplate> filtered = ref.watch(filteredTemplatesProvider);
+    final List<CinemaTemplate> baseFiltered =
+        ref.watch(filteredTemplatesProvider);
+    final String q = _query.trim().toLowerCase();
+    final List<CinemaTemplate> filtered = q.isEmpty
+        ? baseFiltered
+        : baseFiltered
+            .where(
+              (t) => '${t.title} ${t.subtitle} ${t.occasion.label} ${t.signatureMovement.displayName}'
+                  .toLowerCase()
+                  .contains(q),
+            )
+            .toList(growable: false);
     final Set<String> completed = ref.watch(completedShotsProvider);
 
-    final CinemaTemplate hero = selected == null
-        ? CinemaLibrary.featuredTemplate
-        : (filtered.isNotEmpty ? filtered.first : CinemaLibrary.featuredTemplate);
+    final CinemaTemplate? hero = filtered.isEmpty
+        ? null
+        : (selected == null && q.isEmpty
+            ? CinemaLibrary.featuredTemplate
+            : filtered.first);
 
-    final List<CinemaTemplate> gridItems = selected == null
+    final List<CinemaTemplate> gridItems = (selected == null && q.isEmpty && hero != null)
         ? filtered.where((t) => t.id != hero.id).toList(growable: false)
         : filtered;
 
@@ -91,6 +119,21 @@ class ExploreScreen extends ConsumerWidget {
                   Text('CINEGUIDE', style: CinemaTypography.wordmark),
                   const Spacer(),
                   _CircleActionButton(
+                    icon: _showSearch ? LucideIcons.x : LucideIcons.search,
+                    tooltip: 'Search sequences',
+                    onTap: () {
+                      CinemaHaptics.tick();
+                      setState(() {
+                        _showSearch = !_showSearch;
+                        if (!_showSearch) {
+                          _searchController.clear();
+                          _query = '';
+                        }
+                      });
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _CircleActionButton(
                     icon: LucideIcons.dices,
                     tooltip: 'Random shot',
                     onTap: () => _openVisualDiceSheet(context, ref),
@@ -106,6 +149,53 @@ class ExploreScreen extends ConsumerWidget {
               ),
             ),
           ),
+
+          if (_showSearch)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (v) => setState(() => _query = v),
+                  style: CinemaTypography.bodyPrimary,
+                  decoration: InputDecoration(
+                    hintText: 'Search 20 cinema styles...',
+                    prefixIcon: const Icon(
+                      LucideIcons.search,
+                      size: 16,
+                      color: CinemaColors.mutedTitanium,
+                    ),
+                    filled: true,
+                    fillColor: CinemaColors.surfaceElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: CinemaSpacing.radiusPill,
+                      borderSide: const BorderSide(
+                        color: CinemaColors.glassBorder,
+                        width: 0.8,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: CinemaSpacing.radiusPill,
+                      borderSide: const BorderSide(
+                        color: CinemaColors.glassBorder,
+                        width: 0.8,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: CinemaSpacing.radiusPill,
+                      borderSide: const BorderSide(
+                        color: CinemaColors.cinemaAmber,
+                        width: 1.0,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                  ),
+                ),
+              ),
+            ),
 
           // Effortless rounded occasion pills
           SliverToBoxAdapter(
@@ -145,19 +235,20 @@ class ExploreScreen extends ConsumerWidget {
 
           const SliverToBoxAdapter(child: SizedBox(height: CinemaSpacing.md)),
 
-          // Full-bleed animated footage Hero Card
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: CinemaSpacing.md),
-              child: _VisualHeroCard(
-                template: hero,
-                completedCount:
-                    hero.shots.where((s) => completed.contains(s.id)).length,
-                onTap: () =>
-                    _openTemplate(context, hero, 'hero-featured-${hero.id}'),
+          // Full-bleed animated footage Hero Card (hidden when searching)
+          if (hero != null && q.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: CinemaSpacing.md),
+                child: _VisualHeroCard(
+                  template: hero,
+                  completedCount:
+                      hero.shots.where((s) => completed.contains(s.id)).length,
+                  onTap: () =>
+                      _openTemplate(context, hero, 'hero-featured-${hero.id}'),
+                ),
               ),
             ),
-          ),
 
           const SliverToBoxAdapter(child: SizedBox(height: CinemaSpacing.lg)),
 

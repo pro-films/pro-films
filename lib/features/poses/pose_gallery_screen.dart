@@ -10,8 +10,23 @@ import '../../shared/widgets/cinema_tactile_pressable.dart';
 
 /// Visual **Photo Pose Studio** — browse curated real-photo poses and tap any
 /// shot to open it softly blurred straight inside the live camera viewfinder.
-class PoseGalleryScreen extends ConsumerWidget {
+class PoseGalleryScreen extends ConsumerStatefulWidget {
   const PoseGalleryScreen({super.key});
+
+  @override
+  ConsumerState<PoseGalleryScreen> createState() => _PoseGalleryScreenState();
+}
+
+class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
+  bool _showSearch = false;
+  String _query = '';
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _openPoseCamera(BuildContext context, PhotoPose pose) {
     CinemaHaptics.actionCue();
@@ -19,9 +34,19 @@ class PoseGalleryScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final PoseCategory? selected = ref.watch(selectedPoseCategoryProvider);
-    final List<PhotoPose> poses = ref.watch(filteredPosesProvider);
+    final List<PhotoPose> basePoses = ref.watch(filteredPosesProvider);
+    final String q = _query.trim().toLowerCase();
+    final List<PhotoPose> poses = q.isEmpty
+        ? basePoses
+        : basePoses
+            .where(
+              (p) => '${p.title} ${p.cueHint} ${p.category.label}'
+                  .toLowerCase()
+                  .contains(q),
+            )
+            .toList(growable: false);
 
     return SafeArea(
       bottom: false,
@@ -40,6 +65,37 @@ class PoseGalleryScreen extends ConsumerWidget {
                 children: [
                   Text('Poses', style: CinemaTypography.heroTitle),
                   const Spacer(),
+                  CinemaTactilePressable(
+                    onTap: () {
+                      CinemaHaptics.tick();
+                      setState(() {
+                        _showSearch = !_showSearch;
+                        if (!_showSearch) {
+                          _searchController.clear();
+                          _query = '';
+                        }
+                      });
+                    },
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: CinemaColors.surfaceElevated,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: CinemaColors.glassBorder,
+                          width: 0.75,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        _showSearch ? LucideIcons.x : LucideIcons.search,
+                        size: 16,
+                        color: CinemaColors.crispOffWhite,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -76,6 +132,53 @@ class PoseGalleryScreen extends ConsumerWidget {
               ),
             ),
           ),
+
+          if (_showSearch)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (v) => setState(() => _query = v),
+                  style: CinemaTypography.bodyPrimary,
+                  decoration: InputDecoration(
+                    hintText: 'Search 16 poses...',
+                    prefixIcon: const Icon(
+                      LucideIcons.search,
+                      size: 16,
+                      color: CinemaColors.mutedTitanium,
+                    ),
+                    filled: true,
+                    fillColor: CinemaColors.surfaceElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: CinemaSpacing.radiusPill,
+                      borderSide: const BorderSide(
+                        color: CinemaColors.glassBorder,
+                        width: 0.8,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: CinemaSpacing.radiusPill,
+                      borderSide: const BorderSide(
+                        color: CinemaColors.glassBorder,
+                        width: 0.8,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: CinemaSpacing.radiusPill,
+                      borderSide: const BorderSide(
+                        color: CinemaColors.cinemaAmber,
+                        width: 1.0,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                  ),
+                ),
+              ),
+            ),
 
           // Category pills
           SliverToBoxAdapter(

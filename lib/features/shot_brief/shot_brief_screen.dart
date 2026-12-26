@@ -51,6 +51,7 @@ class _ShotBriefScreenState extends ConsumerState<ShotBriefScreen>
   late final AnimationController _playbackController;
 
   _StageMode _stageMode = _StageMode.stage3d;
+  Stage3DViewPreset _viewPreset = Stage3DViewPreset.orbit;
   bool _isPlaying = true;
   double _speed = 1.0;
 
@@ -182,6 +183,7 @@ class _ShotBriefScreenState extends ConsumerState<ShotBriefScreen>
                           key: ValueKey<String>('3d-${_activeShot.id}'),
                           shot: _activeShot,
                           playbackAnimation: _playbackController,
+                          preset: _viewPreset,
                         )
                       : Stack(
                           key: ValueKey<String>('prev-${_activeShot.id}'),
@@ -253,47 +255,70 @@ class _ShotBriefScreenState extends ConsumerState<ShotBriefScreen>
                     children: [
                       _GlassChip(
                         icon: _isPlaying ? LucideIcons.pause : LucideIcons.play,
-                        label: _isPlaying ? 'Pause' : 'Play',
+                        label: '',
                         onTap: _togglePlay,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       _GlassChip(
                         label: _speed < 1.0 ? '0.5x' : '1x',
                         highlight: _speed < 1.0,
                         onTap: _toggleSpeed,
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       if (_stageMode == _StageMode.stage3d)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0x88060608),
-                            borderRadius: CinemaSpacing.radiusPill,
-                            border: Border.all(
-                              color: CinemaColors.glassBorder,
-                              width: 0.75,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                LucideIcons.move3d,
-                                size: 13,
-                                color: CinemaColors.cinemaAmber,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                'Drag to orbit',
-                                style: CinemaTypography.bodySecondary.copyWith(
-                                  fontSize: 11,
-                                  color: CinemaColors.crispOffWhite,
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Container(
+                                padding: const EdgeInsets.all(2.5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xAA060608),
+                                  borderRadius: CinemaSpacing.radiusPill,
+                                  border: Border.all(
+                                    color: CinemaColors.glassBorder,
+                                    width: 0.75,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: Stage3DViewPreset.values.map((p) {
+                                    final bool selected = _viewPreset == p;
+                                    return GestureDetector(
+                                      onTap: () {
+                                        CinemaHaptics.tick();
+                                        setState(() => _viewPreset = p);
+                                      },
+                                      child: AnimatedContainer(
+                                        duration: CinemaMotion.fast,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: selected
+                                              ? CinemaColors.cinemaAmber
+                                              : const Color(0x00000000),
+                                          borderRadius: CinemaSpacing.radiusPill,
+                                        ),
+                                        child: Text(
+                                          p.label,
+                                          style: CinemaTypography.bodyPrimary
+                                              .copyWith(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: selected
+                                                ? CinemaColors.oledBlack
+                                                : CinemaColors.crispOffWhite,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(growable: false),
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
                     ],
@@ -781,46 +806,57 @@ class _GlassChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool iconOnly = label.isEmpty && icon != null;
     return CinemaTactilePressable(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: highlight
-              ? CinemaColors.cinemaAmber
-              : const Color(0x990C0C10),
-          borderRadius: CinemaSpacing.radiusPill,
-          border: Border.all(
+      child: Semantics(
+        button: true,
+        label: label.isNotEmpty
+            ? label
+            : (icon == LucideIcons.pause ? 'Pause' : 'Play'),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: iconOnly ? 10 : 12,
+            vertical: iconOnly ? 8 : 7,
+          ),
+          decoration: BoxDecoration(
             color: highlight
                 ? CinemaColors.cinemaAmber
-                : CinemaColors.glassBorder,
-            width: 0.75,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(
-                icon,
-                size: 13,
-                color: highlight
-                    ? CinemaColors.oledBlack
-                    : CinemaColors.crispOffWhite,
-              ),
-              const SizedBox(width: 5),
-            ],
-            Text(
-              label,
-              style: CinemaTypography.bodyPrimary.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: highlight
-                    ? CinemaColors.oledBlack
-                    : CinemaColors.crispOffWhite,
-              ),
+                : const Color(0x990C0C10),
+            borderRadius: CinemaSpacing.radiusPill,
+            border: Border.all(
+              color: highlight
+                  ? CinemaColors.cinemaAmber
+                  : CinemaColors.glassBorder,
+              width: 0.75,
             ),
-          ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 13,
+                  color: highlight
+                      ? CinemaColors.oledBlack
+                      : CinemaColors.crispOffWhite,
+                ),
+                if (label.isNotEmpty) const SizedBox(width: 5),
+              ],
+              if (label.isNotEmpty)
+                Text(
+                  label,
+                  style: CinemaTypography.bodyPrimary.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: highlight
+                        ? CinemaColors.oledBlack
+                        : CinemaColors.crispOffWhite,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

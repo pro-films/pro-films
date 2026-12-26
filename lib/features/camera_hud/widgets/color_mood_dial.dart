@@ -41,7 +41,7 @@ class ColorMoodDial extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'LIVE COLOR MOOD // ${activeMood.filmStockRef} · ${activeMood.kelvinLabel}',
+                  '${CinemaLibrary.colorMoods.length} LUTS // ${activeMood.filmStockRef} · ${activeMood.kelvinLabel}',
                   style: CinemaTypography.monoCode.copyWith(
                     color: CinemaColors.cinemaAmber,
                     fontSize: 9,

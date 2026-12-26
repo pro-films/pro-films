@@ -1,6 +1,6 @@
 import '../core/models/photo_pose.dart';
 
-/// Eight curated editorial photo poses with bundled high-contrast photography
+/// Sixteen curated editorial photo poses with bundled high-contrast photography
 /// for the live blurred-pose camera overlay.
 const List<PhotoPose> kPhotoPoses = <PhotoPose>[
   PhotoPose(
@@ -74,5 +74,77 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Side profile, touch collar',
     focalHint: '2x Portrait',
     lightingHint: 'Neon rim',
+  ),
+  PhotoPose(
+    id: 'pose_hands_hair',
+    title: 'Hands in Hair',
+    category: PoseCategory.portrait,
+    imageAsset: 'assets/images/poses/pose_hands_hair.jpg',
+    cueHint: 'Brush hair back, tilt chin',
+    focalHint: '2x Portrait',
+    lightingHint: 'Warm key light',
+  ),
+  PhotoPose(
+    id: 'pose_staircase_sit',
+    title: 'Concrete Steps',
+    category: PoseCategory.street,
+    imageAsset: 'assets/images/poses/pose_staircase_sit.jpg',
+    cueHint: 'Elbows on knees, lean forward',
+    focalHint: '1x Main',
+    lightingHint: 'Overcast soft',
+  ),
+  PhotoPose(
+    id: 'pose_backlit_silhouette',
+    title: 'Rim Silhouette',
+    category: PoseCategory.night,
+    imageAsset: 'assets/images/poses/pose_backlit_silhouette.jpg',
+    cueHint: 'Face the glow, profile clean',
+    focalHint: '2x Portrait',
+    lightingHint: 'Hard backlight',
+  ),
+  PhotoPose(
+    id: 'pose_sunglasses',
+    title: 'Shade Adjust',
+    category: PoseCategory.street,
+    imageAsset: 'assets/images/poses/pose_sunglasses.jpg',
+    cueHint: 'Two fingers on frame edge',
+    focalHint: '1x Main',
+    lightingHint: 'Hard sunlight',
+  ),
+  PhotoPose(
+    id: 'pose_cafe_crossed',
+    title: 'Café Pause',
+    category: PoseCategory.cafe,
+    imageAsset: 'assets/images/poses/pose_cafe_crossed.jpg',
+    cueHint: 'Relaxed seat, look off-frame',
+    focalHint: '1x Main',
+    lightingHint: 'Morning window',
+  ),
+  PhotoPose(
+    id: 'pose_couple_dance',
+    title: 'Slow Sway',
+    category: PoseCategory.couples,
+    imageAsset: 'assets/images/poses/pose_couple_dance.jpg',
+    cueHint: 'One hand on shoulder, turn in',
+    focalHint: '1x Main',
+    lightingHint: 'Golden dusk',
+  ),
+  PhotoPose(
+    id: 'pose_mirror_look',
+    title: 'Soft Glance',
+    category: PoseCategory.portrait,
+    imageAsset: 'assets/images/poses/pose_mirror_look.jpg',
+    cueHint: 'Calm direct eyes, relaxed jaw',
+    focalHint: '2x Portrait',
+    lightingHint: 'Diffused fill',
+  ),
+  PhotoPose(
+    id: 'pose_driver_window',
+    title: 'Driver Profile',
+    category: PoseCategory.automotive,
+    imageAsset: 'assets/images/poses/pose_driver_window.jpg',
+    cueHint: 'Arm on door, gaze ahead',
+    focalHint: '1x Main',
+    lightingHint: 'Cool dusk',
   ),
 ];
