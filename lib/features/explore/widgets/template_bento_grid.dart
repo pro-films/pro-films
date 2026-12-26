@@ -224,10 +224,14 @@ class _WideBentoCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        '${template.occasion.code} · ${template.difficulty.label}',
-                        style: CinemaTypography.monoCode.copyWith(
-                          color: CinemaColors.mutedTitanium,
+                      Flexible(
+                        child: Text(
+                          '${template.occasion.code} · ${template.difficulty.label}',
+                          style: CinemaTypography.monoCode.copyWith(
+                            color: CinemaColors.mutedTitanium,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: 8),

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/camera_hud/camera_hud_screen.dart';
 import '../../features/explore/explore_screen.dart';
 import '../../features/shot_brief/shot_brief_screen.dart';
 import '../theme/theme.dart';
@@ -79,6 +80,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             child: ShotBriefScreen.forStandaloneShot(
               shotId: shotId,
               heroTag: heroTag,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/camera/:shotId',
+        name: 'camera_hud',
+        pageBuilder: (context, state) {
+          final String shotId = state.pathParameters['shotId'] ?? '';
+          final String? templateId = state.uri.queryParameters['templateId'];
+
+          return buildCinemaTransitionPage(
+            key: state.pageKey,
+            child: CameraHudScreen(
+              shotId: shotId,
+              templateId: templateId,
             ),
           );
         },

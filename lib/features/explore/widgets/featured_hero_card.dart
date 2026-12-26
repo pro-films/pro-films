@@ -76,15 +76,19 @@ class FeaturedHeroCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 7),
-                      Text(
-                        isFilteredLead
-                            ? 'LEAD SEQUENCE · ${template.occasion.code}'
-                            : 'FEATURED SEQUENCE · ${template.occasion.code}',
-                        style: CinemaTypography.monoChip.copyWith(
-                          color: CinemaColors.cinemaAmber,
+                      Expanded(
+                        child: Text(
+                          isFilteredLead
+                              ? 'LEAD SEQUENCE · ${template.occasion.code}'
+                              : 'FEATURED SEQUENCE · ${template.occasion.code}',
+                          style: CinemaTypography.monoChip.copyWith(
+                            color: CinemaColors.cinemaAmber,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       CinemaSpecPill(
                         label: template.difficulty.label,
                         isActive: false,
@@ -133,13 +137,17 @@ class FeaturedHeroCard extends StatelessWidget {
                   // Metadata & LUT swatch row
                   Row(
                     children: [
-                      Text(
-                        template.metadataLine,
-                        style: CinemaTypography.monoSpec.copyWith(
-                          color: CinemaColors.crispOffWhite,
+                      Expanded(
+                        child: Text(
+                          template.metadataLine,
+                          style: CinemaTypography.monoSpec.copyWith(
+                            color: CinemaColors.crispOffWhite,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: CinemaSpacing.xs),
                       if (doneCount > 0) ...[
                         CinemaSpecPill(
                           label: '$doneCount/${template.shotCount} DONE',
@@ -167,11 +175,15 @@ class FeaturedHeroCard extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Text(
-                          'OPEN DIRECTOR BRIEF',
-                          style: CinemaTypography.buttonLabel,
+                        Expanded(
+                          child: Text(
+                            'OPEN DIRECTOR BRIEF',
+                            style: CinemaTypography.buttonLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Text(
                           '->',
                           style: CinemaTypography.monoTimecode.copyWith(
