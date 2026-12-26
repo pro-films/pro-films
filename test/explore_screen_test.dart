@@ -9,93 +9,63 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  Widget buildApp() {
-    return const ProviderScope(
-      child: CineGuideApp(),
-    );
-  }
+  Widget buildApp() => const ProviderScope(child: CineGuideApp());
 
-  Future<void> pumpFrames(WidgetTester tester, {int ms = 450}) async {
+  Future<void> pumpFrames(WidgetTester tester, {int ms = 360}) async {
     await tester.pump();
     await tester.pump(Duration(milliseconds: ms));
   }
 
-  group('ExploreScreen (Cinema Deck)', () {
-    testWidgets('renders wordmark, featured hero, occasion chips, and Bento cards',
+  group('CINEGUIDE 2.0 HomeShell & Visual Feed', () {
+    testWidgets('renders visual Cinema feed, occasion pills, and floating dock',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       await tester.pumpWidget(buildApp());
       await pumpFrames(tester);
 
       expect(find.text('CINEGUIDE'), findsOneWidget);
-      expect(find.text('SEQUENCES'), findsAtLeastNWidgets(1));
-      expect(find.text('IDEA VAULT'), findsOneWidget);
       expect(find.text('Midnight Rain Protagonist'), findsOneWidget);
-      expect(find.text('OPEN DIRECTOR BRIEF'), findsOneWidget);
-      expect(find.text('CAF-02'), findsAtLeastNWidgets(1));
-      expect(find.text('Editorial Street Walk'), findsOneWidget);
+      expect(find.text('Shoot Sequence'), findsOneWidget);
+      expect(find.text('Cinema'), findsOneWidget);
+      expect(find.text('Poses'), findsAtLeastNWidgets(1));
+      expect(find.text('Vault'), findsOneWidget);
     });
 
-    testWidgets('filters templates when an occasion chip is tapped', (tester) async {
+    testWidgets('filters Cinema feed via pill chips and opens visual dice',
+        (tester) async {
       await tester.pumpWidget(buildApp());
       await pumpFrames(tester);
 
-      await tester.tap(find.text('COFFEE & FOOD'));
+      await tester.tap(find.text('Coffee'));
       await pumpFrames(tester);
-
       expect(find.text('Golden Hour Coffee Ritual'), findsAtLeastNWidgets(1));
-      expect(find.text("Chef's Pass Flame & Plate"), findsOneWidget);
       expect(find.text('Midnight Rain Protagonist'), findsNothing);
+
+      // Visual Shot Idea Dice
+      await tester.tap(find.bySemanticsLabel('Random shot'));
+      await pumpFrames(tester, ms: 380);
+      expect(find.text('Shuffle'), findsOneWidget);
+      expect(find.text('Open Shot'), findsOneWidget);
     });
 
-    testWidgets('switches to Idea Vault, filters by query, and rolls Shot Idea Dice',
+    testWidgets('switches cleanly to Poses gallery and Vault tab',
         (tester) async {
       await tester.pumpWidget(buildApp());
       await pumpFrames(tester);
 
-      // Switch to Idea Vault tab.
-      await tester.tap(find.text('IDEA VAULT'));
+      await tester.tap(find.text('Poses'));
       await pumpFrames(tester);
+      expect(find.text('Ghost Overlay'), findsOneWidget);
+      expect(find.text('Over Shoulder'), findsOneWidget);
+      expect(find.text('Window Sip'), findsOneWidget);
 
-      expect(find.text('VAULT // 42 OF 42 SHOTS'), findsOneWidget);
-
-      // Enter search query.
-      await tester.enterText(find.byType(TextField), 'Espresso');
-      await pumpFrames(tester, ms: 200);
-      // Verify search reacts (0 or matching shots). Let's search a guaranteed keyword.
-      await tester.enterText(find.byType(TextField), 'Crosswalk');
-      await pumpFrames(tester, ms: 250);
-
-      expect(find.textContaining('VAULT //'), findsOneWidget);
-      expect(find.text('Crosswalk Whip Cut'), findsOneWidget);
-
-      // Open Shot Idea Dice sheet.
-      await tester.tap(find.text('DICE'));
-      await pumpFrames(tester, ms: 400);
-
-      expect(find.text('SHOT IDEA DICE // DRAW #01'), findsOneWidget);
-      expect(find.text('RE-ROLL'), findsOneWidget);
-
-      await tester.tap(find.text('RE-ROLL'));
-      await pumpFrames(tester, ms: 400);
-      expect(find.text('SHOT IDEA DICE // DRAW #02'), findsOneWidget);
-    });
-
-    testWidgets('navigates into ShotBriefScreen and back via GoRouter',
-        (tester) async {
-      await tester.pumpWidget(buildApp());
+      await tester.tap(find.text('Vault'));
       await pumpFrames(tester);
-
-      await tester.tap(find.text('OPEN DIRECTOR BRIEF'));
-      await pumpFrames(tester, ms: 450);
-
-      expect(find.text('DIRECTOR BRIEF'), findsOneWidget);
-      expect(find.text('Midnight Rain Protagonist'), findsOneWidget);
-      expect(find.text('SEQUENCE SHOTS (4)'), findsOneWidget);
-
-      await tester.tap(find.text('<- DECK'));
-      await pumpFrames(tester, ms: 400);
-
-      expect(find.text('OPEN DIRECTOR BRIEF'), findsOneWidget);
+      expect(find.text('Album: CINEGUIDE'), findsOneWidget);
+      expect(find.text('No takes yet'), findsOneWidget);
     });
   });
 }

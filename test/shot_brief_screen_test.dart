@@ -1,4 +1,3 @@
-import 'package:cineguide/core/theme/theme.dart';
 import 'package:cineguide/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,27 +9,18 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  Widget buildApp() {
-    return const ProviderScope(
-      child: CineGuideApp(),
-    );
-  }
-
-  Future<void> pumpFrames(WidgetTester tester, {int ms = 420}) async {
-    await tester.pump();
-    await tester.pump(Duration(milliseconds: ms));
-  }
-
   Future<void> openFeaturedBrief(WidgetTester tester) async {
-    await tester.pumpWidget(buildApp());
-    await pumpFrames(tester);
-    await tester.tap(find.text('OPEN DIRECTOR BRIEF'));
-    await pumpFrames(tester);
+    await tester.pumpWidget(const ProviderScope(child: CineGuideApp()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Shoot Sequence'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 420));
   }
 
-  group('ShotBriefScreen (Director Brief & Blocking Stage)', () {
+  group('ShotBriefScreen 2.0 (3D Character Studio & Preview)', () {
     testWidgets(
-        'renders Blocking Stage on 390x844 mobile viewport, toggles view/play/speed',
+        'renders 3D Stage on 390x844 mobile viewport and toggles Preview / speed / play',
         (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -38,106 +28,40 @@ void main() {
 
       await openFeaturedBrief(tester);
 
-      expect(find.text('DIRECTOR BRIEF'), findsOneWidget);
-      expect(find.text('TOP VIEW'), findsOneWidget);
-      expect(find.text('SIDE VIEW'), findsOneWidget);
-      expect(find.text('TOP PLAN / FLOOR AXIS'), findsOneWidget);
+      expect(find.text('3D Stage'), findsOneWidget);
+      expect(find.text('Preview'), findsOneWidget);
+      expect(find.text('Drag to orbit'), findsOneWidget);
+      expect(find.text('Open Camera'), findsOneWidget);
 
-      // Toggle TOP -> SIDE view
-      await tester.tap(find.text('SIDE VIEW'));
-      await pumpFrames(tester, ms: 380);
-      expect(find.text('SIDE PROFILE / Z-HEIGHT'), findsOneWidget);
+      // Switch to real footage Preview mode
+      await tester.tap(find.text('Preview'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 320));
+      expect(find.text('Drag to orbit'), findsNothing);
 
-      // Toggle speed 1x -> 0.5x
-      expect(find.text('1x'), findsOneWidget);
+      // Toggle speed & play/pause
       await tester.tap(find.text('1x'));
-      await pumpFrames(tester, ms: 200);
+      await tester.pump(const Duration(milliseconds: 160));
       expect(find.text('0.5x'), findsOneWidget);
 
-      // Toggle Play/Pause semantic button
-      await tester.tap(find.bySemanticsLabel('Pause'));
-      await pumpFrames(tester, ms: 160);
-      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+      await tester.tap(find.text('Pause'));
+      await tester.pump(const Duration(milliseconds: 160));
+      expect(find.text('Play'), findsOneWidget);
     });
 
-    testWidgets(
-        'switches OPERATOR and SUBJECT panels and scrubs on timed cue tap',
+    testWidgets('switches shots on photo strip and opens Show Friend cue card',
         (tester) async {
       await openFeaturedBrief(tester);
 
-      // OPERATOR tab visible by default
-      expect(find.text('// STANCE & GRIP'), findsOneWidget);
-      expect(find.text('PRO TIP // LIGHTING & FRAMING'), findsOneWidget);
-
-      // Switch to SUBJECT tab
-      await tester.tap(find.text('SUBJECT'));
-      await pumpFrames(tester, ms: 320);
-
-      expect(find.text('SHOW TALENT CUE CARD'), findsOneWidget);
-      expect(find.text('TIMED ACTION TIMELINE'), findsOneWidget);
-      expect(find.text('02.2s'), findsOneWidget);
-
-      // Tap the 02.2s cue to scrub playback (scroll cue into view first)
-      await tester.ensureVisible(find.text('02.2s'));
-      await pumpFrames(tester, ms: 160);
-      await tester.tap(find.text('02.2s'));
-      await tester.pump();
-      expect(find.textContaining('00:02.'), findsOneWidget);
-    });
-
-    testWidgets('opens Show Talent full-screen 3-step cue card and flips back',
-        (tester) async {
-      await openFeaturedBrief(tester);
-
-      await tester.tap(find.text('TALENT'));
-      await pumpFrames(tester, ms: 420);
-
-      expect(find.text('TALENT CUE CARD'), findsOneWidget);
-      expect(find.text('FLIP 180°'), findsOneWidget);
-      expect(find.text('FLIP BACK TO BRIEF'), findsOneWidget);
-      expect(find.text('AT 00.0s'), findsOneWidget);
-      expect(find.text('AT 02.2s'), findsOneWidget);
-      expect(find.text('AT 03.7s'), findsOneWidget);
-
-      await tester.tap(find.text('FLIP BACK TO BRIEF'));
-      await pumpFrames(tester, ms: 420);
-
-      expect(find.text('TALENT CUE CARD'), findsNothing);
-      expect(find.text('DIRECTOR BRIEF'), findsOneWidget);
-    });
-
-    testWidgets(
-        'switches shots on filmstrip, marks complete, and launches camera route',
-        (tester) async {
-      await openFeaturedBrief(tester);
-
-      expect(find.text('SEQUENCE SHOTS (4)'), findsOneWidget);
-      expect(find.text('0/4 DONE'), findsOneWidget);
-
-      // Mark Shot 01 complete
-      await tester.tap(find.text('MARK DONE'));
-      await pumpFrames(tester, ms: 180);
-      expect(find.text('1/4 DONE'), findsOneWidget);
-      expect(find.text('✓ COMPLETED'), findsOneWidget);
-
-      // Switch to Shot 02 via filmstrip
-      await tester.tap(find.text('Knee-Level Stride Track'));
-      await pumpFrames(tester, ms: 260);
-      expect(find.text('SHOT 02 // KNEE-LEVEL STRIDE TRACK'), findsOneWidget);
-
-      // Launch guided camera HUD route shell
-      await tester.tap(find.text('LAUNCH GUIDED CAMERA'));
-      await pumpFrames(tester, ms: 420);
-      expect(find.text('GUIDED VIEWFINDER'), findsOneWidget);
+      await tester.tap(find.text('Shot 2'));
+      await tester.pump(const Duration(milliseconds: 220));
       expect(find.text('Knee-Level Stride Track'), findsOneWidget);
 
-      // Verify back button works
-      await tester.tap(find.text('<- BRIEF'));
-      await pumpFrames(tester, ms: 380);
-      expect(find.text('DIRECTOR BRIEF'), findsOneWidget);
-
-      // Ensure CinemaColors referenced cleanly (theme sanity)
-      expect(CinemaColors.cinemaAmber, const Color(0xFFF5A623));
+      await tester.tap(find.bySemanticsLabel('Show Friend'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 380));
+      expect(find.text('TALENT CUE CARD'), findsOneWidget);
+      expect(find.text('FLIP BACK TO BRIEF'), findsOneWidget);
     });
   });
 }

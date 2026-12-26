@@ -8,6 +8,7 @@ class CinemaTemplate {
     required this.id,
     required this.title,
     required this.subtitle,
+    required this.coverAsset,
     required this.occasion,
     required this.difficulty,
     required this.aspectRatio,
@@ -21,6 +22,9 @@ class CinemaTemplate {
   final String id;
   final String title;
   final String subtitle;
+
+  /// Bundled photorealistic cover still displayed across cards and animated previews.
+  final String coverAsset;
   final OccasionCategory occasion;
   final ShotDifficulty difficulty;
   final CinemaAspectRatio aspectRatio;

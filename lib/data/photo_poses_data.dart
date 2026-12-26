@@ -1,0 +1,78 @@
+import '../core/models/photo_pose.dart';
+
+/// Eight curated editorial photo poses with bundled high-contrast photography
+/// for the live blurred-pose camera overlay.
+const List<PhotoPose> kPhotoPoses = <PhotoPose>[
+  PhotoPose(
+    id: 'pose_over_shoulder',
+    title: 'Over Shoulder',
+    category: PoseCategory.portrait,
+    imageAsset: 'assets/images/poses/pose_over_shoulder.jpg',
+    cueHint: 'Chin past shoulder, soft gaze',
+    focalHint: '2x Portrait',
+    lightingHint: 'Soft side light',
+  ),
+  PhotoPose(
+    id: 'pose_window_sip',
+    title: 'Window Sip',
+    category: PoseCategory.cafe,
+    imageAsset: 'assets/images/poses/pose_window_sip.jpg',
+    cueHint: 'Cup near chin, look to glass',
+    focalHint: '2x Portrait',
+    lightingHint: 'Window light',
+  ),
+  PhotoPose(
+    id: 'pose_wall_lean',
+    title: 'Wall Lean',
+    category: PoseCategory.street,
+    imageAsset: 'assets/images/poses/pose_wall_lean.jpg',
+    cueHint: 'One shoulder in, knee bent',
+    focalHint: '1x Main',
+    lightingHint: 'Open shade',
+  ),
+  PhotoPose(
+    id: 'pose_low_stride',
+    title: 'Low Stride',
+    category: PoseCategory.street,
+    imageAsset: 'assets/images/poses/pose_low_stride.jpg',
+    cueHint: 'Mid-step diagonal, eyes away',
+    focalHint: '0.5x Wide',
+    lightingHint: 'Golden hour',
+  ),
+  PhotoPose(
+    id: 'pose_couple_forehead',
+    title: 'Dusk Forehead',
+    category: PoseCategory.couples,
+    imageAsset: 'assets/images/poses/pose_couple_forehead.jpg',
+    cueHint: 'Close foreheads, eyes closed',
+    focalHint: '2x Portrait',
+    lightingHint: 'Rim backlight',
+  ),
+  PhotoPose(
+    id: 'pose_couple_walk',
+    title: 'Candid Walk',
+    category: PoseCategory.couples,
+    imageAsset: 'assets/images/poses/pose_couple_walk.jpg',
+    cueHint: 'Hands linked, glance back',
+    focalHint: '1x Main',
+    lightingHint: 'Blue hour',
+  ),
+  PhotoPose(
+    id: 'pose_car_fender',
+    title: 'Fender Lean',
+    category: PoseCategory.automotive,
+    imageAsset: 'assets/images/poses/pose_car_fender.jpg',
+    cueHint: 'Lean hip lightly, arms relaxed',
+    focalHint: '1x Main',
+    lightingHint: 'Twilight sky',
+  ),
+  PhotoPose(
+    id: 'pose_neon_profile',
+    title: 'Neon Profile',
+    category: PoseCategory.night,
+    imageAsset: 'assets/images/poses/pose_neon_profile.jpg',
+    cueHint: 'Side profile, touch collar',
+    focalHint: '2x Portrait',
+    lightingHint: 'Neon rim',
+  ),
+];

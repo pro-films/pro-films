@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/camera_hud/camera_hud_screen.dart';
-import '../../features/explore/explore_screen.dart';
+import '../../features/home/home_shell.dart';
 import '../../features/shot_brief/shot_brief_screen.dart';
 import '../theme/theme.dart';
 
@@ -44,11 +44,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: <RouteBase>[
       GoRoute(
         path: '/',
-        name: 'explore',
-        pageBuilder: (context, state) => buildCinemaTransitionPage(
-          key: state.pageKey,
-          child: const ExploreScreen(),
-        ),
+        name: 'home',
+        pageBuilder: (context, state) {
+          final int initialTab =
+              int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0;
+          return buildCinemaTransitionPage(
+            key: state.pageKey,
+            child: HomeShell(initialIndex: initialTab.clamp(0, 2)),
+          );
+        },
       ),
       GoRoute(
         path: '/template/:templateId',
@@ -85,6 +89,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/camera/video/:shotId',
+        name: 'camera_video',
+        pageBuilder: (context, state) {
+          final String shotId = state.pathParameters['shotId'] ?? '';
+          final String? templateId = state.uri.queryParameters['templateId'];
+
+          return buildCinemaTransitionPage(
+            key: state.pageKey,
+            child: CameraHudScreen(
+              shotId: shotId,
+              templateId: templateId,
+              initialMode: CameraCaptureMode.video,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/camera/pose/:poseId',
+        name: 'camera_pose',
+        pageBuilder: (context, state) {
+          final String poseId = state.pathParameters['poseId'] ?? '';
+
+          return buildCinemaTransitionPage(
+            key: state.pageKey,
+            child: CameraHudScreen(
+              shotId: 'mrp_01',
+              initialMode: CameraCaptureMode.pose,
+              initialPoseId: poseId,
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: '/camera/:shotId',
         name: 'camera_hud',
         pageBuilder: (context, state) {
@@ -96,6 +133,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             child: CameraHudScreen(
               shotId: shotId,
               templateId: templateId,
+              initialMode: CameraCaptureMode.video,
             ),
           );
         },

@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import '../core/models/models.dart';
 import 'camera_movements_data.dart';
 import 'color_moods_data.dart';
+import 'photo_poses_data.dart';
 import 'templates_portraits_motors_events.dart';
 import 'templates_urban_cafe_travel.dart';
 
 export 'camera_movements_data.dart';
 export 'color_moods_data.dart';
+export 'photo_poses_data.dart';
 export 'templates_portraits_motors_events.dart';
 export 'templates_urban_cafe_travel.dart';
 
@@ -29,6 +31,33 @@ abstract final class CinemaLibrary {
     ...kUrbanCafeTravelTemplates,
     ...kPortraitsMotorsEventsTemplates,
   ];
+
+  /// All 8 curated editorial photo poses for the blurred-pose camera studio.
+  static const List<PhotoPose> poses = kPhotoPoses;
+
+  /// Lookup pose by ID.
+  static PhotoPose? poseById(String id) {
+    for (final pose in poses) {
+      if (pose.id == id) return pose;
+    }
+    return null;
+  }
+
+  /// Filter poses by optional category. Pass `null` for all poses.
+  static List<PhotoPose> posesByCategory(PoseCategory? category) {
+    if (category == null) return poses;
+    return poses.where((p) => p.category == category).toList(growable: false);
+  }
+
+  /// Resolve the cover scene still associated with a given [ShotSpec].
+  static String coverAssetForShot(ShotSpec shot) {
+    for (final tpl in templates) {
+      if (tpl.shots.any((s) => s.id == shot.id)) {
+        return tpl.coverAsset;
+      }
+    }
+    return featuredTemplate.coverAsset;
+  }
 
   /// The primary hero template displayed at the top of the Cinema Deck.
   static CinemaTemplate get featuredTemplate => templates.firstWhere(

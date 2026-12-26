@@ -28,6 +28,10 @@
 	<string>CINEGUIDE uses the camera for live guided cinematography framing and recording.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>CINEGUIDE uses the microphone to record audio during guided video takes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CINEGUIDE accesses your photo library to save and view your guided takes in the CINEGUIDE album.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>CINEGUIDE saves recorded videos and pose photos directly into your CINEGUIDE album.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

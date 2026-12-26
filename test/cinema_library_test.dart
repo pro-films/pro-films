@@ -130,5 +130,21 @@ void main() {
       expect(random.occasion, OccasionCategory.coffeeFoodAesthetics);
       expect(random.id, isNot('gcr_01'));
     });
+
+    test('every template and photo pose references a valid asset path', () {
+      for (final template in CinemaLibrary.templates) {
+        expect(template.coverAsset, startsWith('assets/images/scenes/'));
+        expect(template.coverAsset, endsWith('.jpg'));
+      }
+
+      expect(CinemaLibrary.poses.length, 8);
+      final seenPoseIds = <String>{};
+      for (final pose in CinemaLibrary.poses) {
+        expect(seenPoseIds.add(pose.id), isTrue);
+        expect(pose.imageAsset, startsWith('assets/images/poses/'));
+        expect(pose.imageAsset, endsWith('.jpg'));
+        expect(pose.cueHint, isNotEmpty);
+      }
+    });
   });
 }

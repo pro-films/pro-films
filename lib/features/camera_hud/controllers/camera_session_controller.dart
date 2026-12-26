@@ -309,6 +309,24 @@ class CameraSessionController {
     }
   }
 
+  /// Captures a high-resolution still photo when a live camera feed is active.
+  /// Returns `null` cleanly in Simulated Fallback Mode.
+  Future<XFile?> takePhoto() async {
+    if (_disposed) return null;
+    final CameraController? active = _controller;
+    if (!stateNotifier.value.isLiveCameraReady ||
+        active == null ||
+        !active.value.isInitialized ||
+        active.value.isTakingPicture) {
+      return null;
+    }
+    try {
+      return await active.takePicture();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> dispose() async {
     _disposed = true;
     _discoveryTimeoutTimer?.cancel();

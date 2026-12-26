@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/models/models.dart';
+import '../core/services/media_vault_service.dart';
 import 'cinema_library.dart';
 
 // ── Static Library Providers ─────────────────────────────────────────────────
@@ -181,4 +182,49 @@ class ActiveMoodNotifier extends Notifier<ColorMoodPreset> {
 final activeMoodProvider =
     NotifierProvider<ActiveMoodNotifier, ColorMoodPreset>(
   ActiveMoodNotifier.new,
+);
+
+// ── Photo Pose Studio Filter ─────────────────────────────────────────────────
+
+class SelectedPoseCategoryNotifier extends Notifier<PoseCategory?> {
+  @override
+  PoseCategory? build() => null;
+
+  void select(PoseCategory? category) {
+    state = state == category ? null : category;
+  }
+
+  void clear() => state = null;
+}
+
+final selectedPoseCategoryProvider =
+    NotifierProvider<SelectedPoseCategoryNotifier, PoseCategory?>(
+  SelectedPoseCategoryNotifier.new,
+);
+
+final filteredPosesProvider = Provider<List<PhotoPose>>((ref) {
+  final category = ref.watch(selectedPoseCategoryProvider);
+  return CinemaLibrary.posesByCategory(category);
+});
+
+// ── Phone Media Vault (CINEGUIDE Folder / Album) ─────────────────────────────
+
+final mediaVaultServiceProvider = Provider<MediaVaultService>(
+  (ref) => const MediaVaultService(),
+);
+
+class CapturedMediaNotifier extends Notifier<List<SavedMediaItem>> {
+  @override
+  List<SavedMediaItem> build() => const <SavedMediaItem>[];
+
+  void addItem(SavedMediaItem item) {
+    state = List<SavedMediaItem>.unmodifiable(<SavedMediaItem>[item, ...state]);
+  }
+
+  void clear() => state = const <SavedMediaItem>[];
+}
+
+final capturedMediaProvider =
+    NotifierProvider<CapturedMediaNotifier, List<SavedMediaItem>>(
+  CapturedMediaNotifier.new,
 );
