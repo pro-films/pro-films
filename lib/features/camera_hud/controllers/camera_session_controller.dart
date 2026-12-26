@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -71,10 +73,44 @@ class CameraSessionController {
 
   List<CameraDescription> _cameras = const <CameraDescription>[];
   CameraController? _controller;
+  Timer? _discoveryTimeoutTimer;
   double _minZoom = 1.0;
   double _maxZoom = 4.0;
   bool _disposed = false;
   bool _isBusy = false;
+
+  Future<List<CameraDescription>> _discoverCamerasWithCancelableTimeout() {
+    final Completer<List<CameraDescription>> completer =
+        Completer<List<CameraDescription>>();
+    _discoveryTimeoutTimer?.cancel();
+    _discoveryTimeoutTimer = Timer(
+      const Duration(milliseconds: 1800),
+      () {
+        if (!completer.isCompleted) {
+          completer.complete(const <CameraDescription>[]);
+        }
+      },
+    );
+
+    availableCameras().then(
+      (cameras) {
+        _discoveryTimeoutTimer?.cancel();
+        _discoveryTimeoutTimer = null;
+        if (!completer.isCompleted) {
+          completer.complete(cameras);
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _discoveryTimeoutTimer?.cancel();
+        _discoveryTimeoutTimer = null;
+        if (!completer.isCompleted) {
+          completer.completeError(error, stackTrace);
+        }
+      },
+    );
+
+    return completer.future;
+  }
 
   CameraController? get cameraController => _controller;
 
@@ -100,9 +136,7 @@ class CameraSessionController {
 
     try {
       if (_cameras.isEmpty) {
-        _cameras = await availableCameras().timeout(
-          const Duration(milliseconds: 1800),
-        );
+        _cameras = await _discoverCamerasWithCancelableTimeout();
       }
       if (_disposed) return;
 
@@ -241,8 +275,44 @@ class CameraSessionController {
     }
   }
 
+  /// Starts native video recording when a live camera feed is active.
+  /// Safe no-op in Simulated Optical Stage fallback mode.
+  Future<void> startVideoTake() async {
+    if (_disposed) return;
+    final CameraController? active = _controller;
+    if (!stateNotifier.value.isLiveCameraReady ||
+        active == null ||
+        !active.value.isInitialized ||
+        active.value.isRecordingVideo) {
+      return;
+    }
+    try {
+      await active.startVideoRecording();
+    } catch (_) {
+      // Gracefully keep simulated pacing running if recording fails.
+    }
+  }
+
+  /// Stops native video recording and returns the recorded clip, if any.
+  Future<XFile?> stopVideoTake() async {
+    if (_disposed) return null;
+    final CameraController? active = _controller;
+    if (active == null ||
+        !active.value.isInitialized ||
+        !active.value.isRecordingVideo) {
+      return null;
+    }
+    try {
+      return await active.stopVideoRecording();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> dispose() async {
     _disposed = true;
+    _discoveryTimeoutTimer?.cancel();
+    _discoveryTimeoutTimer = null;
     final CameraController? active = _controller;
     _controller = null;
     await active?.dispose();
