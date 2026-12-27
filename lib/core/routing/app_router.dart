@@ -110,6 +110,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'camera_pose',
         pageBuilder: (context, state) {
           final String poseId = state.pathParameters['poseId'] ?? '';
+          final String? style = state.uri.queryParameters['style'];
+          final PoseOverlayStyle initialStyle = style == '3d'
+              ? PoseOverlayStyle.model3d
+              : style == 'both'
+                  ? PoseOverlayStyle.both
+                  : PoseOverlayStyle.photo;
 
           return buildCinemaTransitionPage(
             key: state.pageKey,
@@ -117,6 +123,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               shotId: 'mrp_01',
               initialMode: CameraCaptureMode.pose,
               initialPoseId: poseId,
+              initialPoseOverlayStyle: initialStyle,
             ),
           );
         },

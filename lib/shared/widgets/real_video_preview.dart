@@ -3,15 +3,15 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/theme.dart';
-import 'animated_footage_preview.dart';
 
 /// Streams a real muted looping HD MP4 preview (`videoUrl`) with smooth crossfade
-/// over the bundled [posterAsset] fallback (`AnimatedFootagePreview`).
+/// over a clean still [posterAsset] frame (never a fake sliding image animation).
 ///
-/// - Automatically falls back to the animated poster still if offline, if the
-///   network clip fails, or inside headless widget tests (`TestWidgetsFlutterBinding`).
-/// - Supports live [isPlaying] pause/resume and [playbackSpeed] (`0.5x` / `1x`) sync.
-/// - Disposes superseded controllers safely using an initialization token.
+/// - Uses [ValueListenableBuilder] directly on [VideoPlayerController] so Android
+///   ExoPlayer surface dimensions and readiness trigger an immediate rebuild.
+/// - Gracefully shows the still poster if offline, if the stream fails, or under
+///   headless widget tests (`TestWidgetsFlutterBinding`).
+/// - Supports live [isPlaying] pause/resume and [playbackSpeed] (`0.5x` / `1x`).
 class RealVideoPreview extends StatefulWidget {
   const RealVideoPreview({
     super.key,
@@ -78,7 +78,9 @@ class _RealVideoPreviewState extends State<RealVideoPreview> {
     if (ctrl == null || !_isReady) return;
 
     if (oldWidget.playbackSpeed != widget.playbackSpeed) {
-      ctrl.setPlaybackSpeed(widget.playbackSpeed.clamp(0.25, 2.0)).catchError((_) {});
+      ctrl
+          .setPlaybackSpeed(widget.playbackSpeed.clamp(0.25, 2.0))
+          .catchError((_) {});
     }
     if (oldWidget.isPlaying != widget.isPlaying) {
       if (widget.isPlaying) {
@@ -144,80 +146,93 @@ class _RealVideoPreviewState extends State<RealVideoPreview> {
   @override
   Widget build(BuildContext context) {
     final VideoPlayerController? ctrl = _controller;
-    final Size videoSize =
-        (ctrl != null && _isReady) ? ctrl.value.size : Size.zero;
-    final bool hasVideoFrame =
-        ctrl != null && _isReady && videoSize.width > 0 && videoSize.height > 0;
 
     return ClipRRect(
       borderRadius: widget.borderRadius,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Animated poster fallback while buffering or when offline/testing
-          AnimatedFootagePreview(
-            imageAsset: widget.posterAsset,
-            movementType: widget.movementType,
-            externalAnimation: widget.externalAnimation,
-            animate: widget.isPlaying,
+          // Clean still poster underneath while buffering (never a sliding photo hack)
+          Image.asset(
+            widget.posterAsset,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => const ColoredBox(
+              color: CinemaColors.surfaceElevated,
+            ),
           ),
 
-          // Real HD looping MP4 clip with smooth crossfade
+          // Live hardware-decoded HD MP4 video driven directly by ExoPlayer value updates
           if (ctrl != null)
-            AnimatedOpacity(
-              opacity: hasVideoFrame ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutCubic,
-              child: hasVideoFrame
-                  ? FittedBox(
-                      fit: BoxFit.cover,
-                      child: SizedBox(
-                        width: videoSize.width,
-                        height: videoSize.height,
-                        child: VideoPlayer(ctrl),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
+            ValueListenableBuilder<VideoPlayerValue>(
+              valueListenable: ctrl,
+              builder: (context, val, _) {
+                final bool ready = val.isInitialized && !val.hasError;
+                final double vw = val.size.width > 0 ? val.size.width : 1280.0;
+                final double vh = val.size.height > 0 ? val.size.height : 720.0;
 
-          // Subtle HD indicator pill when live video is active
-          if (widget.showLiveBadge && hasVideoFrame)
-            Positioned(
-              top: 12,
-              right: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0x99060608),
-                  borderRadius: CinemaSpacing.radiusPill,
-                  border: Border.all(
-                    color: CinemaColors.glassBorder,
-                    width: 0.75,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                return Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Container(
-                      width: 5.5,
-                      height: 5.5,
-                      decoration: const BoxDecoration(
-                        color: CinemaColors.cinemaAmber,
-                        shape: BoxShape.circle,
-                      ),
+                    AnimatedOpacity(
+                      opacity: ready ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 340),
+                      curve: Curves.easeOutCubic,
+                      child: ready
+                          ? FittedBox(
+                              fit: BoxFit.cover,
+                              child: SizedBox(
+                                width: vw,
+                                height: vh,
+                                child: VideoPlayer(ctrl),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'HD',
-                      style: CinemaTypography.bodyPrimary.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                    if (widget.showLiveBadge && ready)
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0x99060608),
+                            borderRadius: CinemaSpacing.radiusPill,
+                            border: Border.all(
+                              color: CinemaColors.glassBorder,
+                              width: 0.75,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 5.5,
+                                height: 5.5,
+                                decoration: const BoxDecoration(
+                                  color: CinemaColors.cinemaAmber,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'HD',
+                                style: CinemaTypography.bodyPrimary.copyWith(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
                   ],
-                ),
-              ),
+                );
+              },
             ),
         ],
       ),

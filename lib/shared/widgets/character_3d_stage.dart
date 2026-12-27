@@ -89,16 +89,75 @@ class _DrawItem {
   final void Function(Canvas canvas) paintFn;
 }
 
-/// Next-gen **Volumetric Depth-Sorted 3D Character Studio** featuring:
-/// - Painter's-algorithm depth-sorted 3D geometry with directional studio lighting
-///   and warm Cinema Amber rim highlights.
-/// - **Sculpted 3D Subject** (anatomical tapered ribcage, pelvis, articulated limbs,
-///   head + glowing gaze cone). Context-aware: spawns a **2nd partner** for Couples,
-///   a **3D sports coupe with glowing headlights** for Cars/Bikes, and a **3D café
-///   table & steaming cup** for Coffee/Overhead scenes!
-/// - **Sculpted 3D Camera Operator** crouching/standing dynamically behind the
-///   extruded **3D Cinema Camera Rig** + volumetric frustum pyramid.
-/// - Drag-to-orbit 360° + pinch-to-zoom + **`Orbit` / `Lens POV` / `Top`** views!
+/// Complete articulated joint pose for a **realistic faceless anatomical 3D
+/// mannequin** (*Magic Poser* / *Set.a.light 3D* aesthetic — zero face, zero
+/// nose dot, zero gaze cone).
+class _MannequinRig {
+  const _MannequinRig({
+    required this.pelvis,
+    required this.waist,
+    required this.chest,
+    required this.neck,
+    required this.head,
+    required this.lSh,
+    required this.rSh,
+    required this.lEl,
+    required this.rEl,
+    required this.lHn,
+    required this.rHn,
+    required this.lHp,
+    required this.rHp,
+    required this.lKn,
+    required this.rKn,
+    required this.lFt,
+    required this.rFt,
+    required this.fwd,
+    required this.right,
+    this.headTilt = 0.0,
+    this.hasGradCap = false,
+    this.floatingCapPos,
+    this.diplomaInRight = false,
+    this.phonePos,
+    this.cupPos,
+  });
+
+  final _Vec3 pelvis;
+  final _Vec3 waist;
+  final _Vec3 chest;
+  final _Vec3 neck;
+  final _Vec3 head;
+  final _Vec3 lSh;
+  final _Vec3 rSh;
+  final _Vec3 lEl;
+  final _Vec3 rEl;
+  final _Vec3 lHn;
+  final _Vec3 rHn;
+  final _Vec3 lHp;
+  final _Vec3 rHp;
+  final _Vec3 lKn;
+  final _Vec3 rKn;
+  final _Vec3 lFt;
+  final _Vec3 rFt;
+  final _Vec3 fwd;
+  final _Vec3 right;
+  final double headTilt;
+  final bool hasGradCap;
+  final _Vec3? floatingCapPos;
+  final bool diplomaInRight;
+  final _Vec3? phonePos;
+  final _Vec3? cupPos;
+}
+
+/// Volumetric Depth-Sorted **3D Character Studio** for cinema video blocking.
+/// - Realistic **faceless anatomical 3D mannequins** (sculpted pelvis, 2-part
+///   tapered torso, deltoids, elbows, knees, wedge feet, sculpted jaw/cranium
+///   with ZERO eyes/nose/mouth).
+/// - **Zero random walking:** feet stay 100% planted unless the subject or
+///   camera operator actually travels across the studio floor, with leg stride
+///   phase locked directly to cumulative floor distance traveled.
+/// - **Video-studied choreography:** couples embrace, candle toast raises
+///   glasses, café/matcha lifts ceramic cup, concert sways, canyon moto renders
+///   a sculpted 3D sport motorcycle + leaning rider!
 class Character3DStage extends StatefulWidget {
   const Character3DStage({
     super.key,
@@ -120,18 +179,18 @@ class Character3DStage extends StatefulWidget {
 class _Character3DStageState extends State<Character3DStage> {
   final ValueNotifier<({double yaw, double pitch, double dist})> _orbitNotifier =
       ValueNotifier<({double yaw, double pitch, double dist})>(
-    (yaw: 0.56, pitch: 0.34, dist: 4.45),
+    (yaw: 0.54, pitch: 0.30, dist: 4.35),
   );
-  double _baseDist = 4.45;
+  double _baseDist = 4.35;
 
   @override
   void didUpdateWidget(covariant Character3DStage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.preset != widget.preset) {
       if (widget.preset == Stage3DViewPreset.top) {
-        _orbitNotifier.value = (yaw: 0.0, pitch: 1.32, dist: 5.1);
+        _orbitNotifier.value = (yaw: 0.0, pitch: 1.32, dist: 5.0);
       } else if (widget.preset == Stage3DViewPreset.orbit) {
-        _orbitNotifier.value = (yaw: 0.56, pitch: 0.34, dist: 4.45);
+        _orbitNotifier.value = (yaw: 0.54, pitch: 0.30, dist: 4.35);
       }
     }
   }
@@ -149,7 +208,7 @@ class _Character3DStageState extends State<Character3DStage> {
   void _onScaleUpdate(ScaleUpdateDetails details) {
     if (widget.preset == Stage3DViewPreset.lensPov) return;
     final current = _orbitNotifier.value;
-    final double nextDist = (_baseDist / details.scale).clamp(2.5, 7.6);
+    final double nextDist = (_baseDist / details.scale).clamp(2.4, 7.6);
     _orbitNotifier.value = (
       yaw: current.yaw + details.focalPointDelta.dx * 0.011,
       pitch: (current.pitch + details.focalPointDelta.dy * 0.008).clamp(0.06, 1.42),
@@ -191,10 +250,7 @@ class _Character3DStageState extends State<Character3DStage> {
   }
 }
 
-/// Live camera **Blurred 3D Lens-POV Ghost Overlay**.
-/// Renders the sculpted 3D subject + context prop + glowing motion ribbon from
-/// the **exact moving camera's own perspective**, softened via `ImageFilter.blur`
-/// with optional luminous `BlendMode.screen` mode.
+/// Live camera **Blurred Faceless 3D Lens-POV Ghost Overlay** for Video Mode.
 class Blurred3DCameraGhostOverlay extends StatelessWidget {
   const Blurred3DCameraGhostOverlay({
     super.key,
@@ -254,6 +310,560 @@ class Blurred3DCameraGhostOverlay extends StatelessWidget {
   }
 }
 
+/// Displays a **faceless anatomical 3D pose mannequin** inside the Pose Gallery
+/// on a dark studio cyclorama. Drag horizontally to orbit when [interactive] is true.
+class Pose3DCardPreview extends StatefulWidget {
+  const Pose3DCardPreview({
+    super.key,
+    required this.pose,
+    this.interactive = false,
+    this.showBackdrop = true,
+  });
+
+  final PhotoPose pose;
+  final bool interactive;
+  final bool showBackdrop;
+
+  @override
+  State<Pose3DCardPreview> createState() => _Pose3DCardPreviewState();
+}
+
+class _Pose3DCardPreviewState extends State<Pose3DCardPreview> {
+  final ValueNotifier<double> _yaw = ValueNotifier<double>(0.24);
+
+  @override
+  void dispose() {
+    _yaw.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget paint = RepaintBoundary(
+      child: CustomPaint(
+        painter: _Pose3DMannequinPainter(
+          preset: widget.pose.pose3d,
+          yawNotifier: _yaw,
+          showBackdrop: widget.showBackdrop,
+          isCameraGhost: false,
+        ),
+        child: const SizedBox.expand(),
+      ),
+    );
+
+    if (!widget.interactive) return paint;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragUpdate: (d) => _yaw.value += d.delta.dx * 0.014,
+      child: paint,
+    );
+  }
+}
+
+/// Full-screen **transparent faceless 3D Pose Model Ghost** overlay for the live
+/// camera in Pose mode — zero circular cutout, zero background fill, clean 0–100%
+/// opacity and optional blur.
+class Pose3DCameraGhostOverlay extends StatelessWidget {
+  const Pose3DCameraGhostOverlay({
+    super.key,
+    required this.pose,
+    required this.opacity,
+    required this.blurSigma,
+    this.screenGlow = false,
+  });
+
+  final PhotoPose pose;
+  final double opacity;
+  final double blurSigma;
+  final bool screenGlow;
+
+  @override
+  Widget build(BuildContext context) {
+    if (opacity <= 0.01) return const SizedBox.shrink();
+
+    Widget painter = CustomPaint(
+      painter: _Pose3DMannequinPainter(
+        preset: pose.pose3d,
+        yawNotifier: null,
+        showBackdrop: false,
+        isCameraGhost: true,
+        screenGlow: screenGlow,
+      ),
+      child: const SizedBox.expand(),
+    );
+
+    if (blurSigma > 0.1) {
+      painter = ImageFiltered(
+        imageFilter: ImageFilter.blur(
+          sigmaX: blurSigma.clamp(0.0, 32.0),
+          sigmaY: blurSigma.clamp(0.0, 32.0),
+          tileMode: TileMode.decal,
+        ),
+        child: painter,
+      );
+    }
+
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: Opacity(
+          opacity: opacity.clamp(0.0, 1.0),
+          child: painter,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Shared Faceless Anatomical 3D Rendering Primitives ───────────────────────
+
+void _drawStudioCyclorama(Canvas canvas, Size size) {
+  final Rect full = Offset.zero & size;
+  canvas.drawRect(
+    full,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: <Color>[
+          Color(0xFF1F232E),
+          Color(0xFF11141B),
+          Color(0xFF07080B),
+        ],
+        stops: <double>[0.0, 0.56, 1.0],
+      ).createShader(full),
+  );
+
+  final Offset keyGlow = Offset(size.width * 0.24, size.height * 0.16);
+  canvas.drawCircle(
+    keyGlow,
+    size.width * 0.60,
+    Paint()
+      ..shader = const RadialGradient(
+        colors: <Color>[Color(0x28F5A623), Color(0x00000000)],
+      ).createShader(
+        Rect.fromCircle(center: keyGlow, radius: size.width * 0.60),
+      ),
+  );
+  final Offset rimGlow = Offset(size.width * 0.84, size.height * 0.28);
+  canvas.drawCircle(
+    rimGlow,
+    size.width * 0.50,
+    Paint()
+      ..shader = const RadialGradient(
+        colors: <Color>[Color(0x225EB0D4), Color(0x00000000)],
+      ).createShader(
+        Rect.fromCircle(center: rimGlow, radius: size.width * 0.50),
+      ),
+  );
+}
+
+void _drawSoftGroundShadow(
+  Canvas canvas,
+  _ViewCamera view,
+  _Vec3 world,
+  double radius,
+  double alpha,
+) {
+  final _Projected s = view.project(_Vec3(world.x, 0.01, world.z));
+  final double rx = (radius * s.scale).clamp(12.0, 150.0);
+  final double ry = rx * 0.40;
+  final Rect oval =
+      Rect.fromCenter(center: s.offset, width: rx * 2, height: ry * 2);
+  canvas.drawOval(
+    oval,
+    Paint()
+      ..shader = RadialGradient(
+        colors: <Color>[
+          Color.fromARGB((alpha * 255).round(), 0, 0, 0),
+          Color.fromARGB((alpha * 90).round(), 0, 0, 0),
+          const Color(0x00000000),
+        ],
+        stops: const <double>[0.0, 0.55, 1.0],
+      ).createShader(oval),
+  );
+}
+
+const _Vec3 _kKeyLight = _Vec3(-0.56, 0.71, -0.43);
+
+void _enqueueFacelessMannequin(
+  List<_DrawItem> queue,
+  _ViewCamera view,
+  _MannequinRig rig, {
+  required bool isOperator,
+  required bool isCameraGhost,
+  required bool screenGlow,
+  bool tintWarm = false,
+}) {
+  final BlendMode mode =
+      (isCameraGhost && screenGlow) ? BlendMode.screen : BlendMode.srcOver;
+
+  final double lit = (rig.fwd.dot(_kKeyLight.normalized()) * 0.5 + 0.5).clamp(0.0, 1.0);
+  final Color hiColor = isCameraGhost
+      ? (screenGlow ? const Color(0xE8FFF4DA) : const Color(0xE0F5F7FC))
+      : isOperator
+          ? Color.lerp(const Color(0xFF424857), const Color(0xFF666F85), lit)!
+          : tintWarm
+              ? Color.lerp(const Color(0xFFDFC1AE), const Color(0xFFFFF2E8), lit)!
+              : Color.lerp(const Color(0xFFDCE1EC), const Color(0xFFFFFFFF), lit)!;
+  final Color midColor = isCameraGhost
+      ? (screenGlow ? const Color(0xB8F5C878) : const Color(0xB5CFD4E0))
+      : isOperator
+          ? Color.lerp(const Color(0xFF232731), const Color(0xFF39404F), lit)!
+          : tintWarm
+              ? Color.lerp(const Color(0xFFA28371), const Color(0xFFD8B7A2), lit)!
+              : Color.lerp(const Color(0xFF949CB0), const Color(0xFFD2D8E6), lit)!;
+  final Color shColor = isCameraGhost
+      ? const Color(0x667B8399)
+      : isOperator
+          ? const Color(0xFF14161D)
+          : tintWarm
+              ? const Color(0xFF5D483D)
+              : const Color(0xFF454C5E);
+
+  void addTaperedSegment(
+    _Vec3 a,
+    _Vec3 b,
+    double startR,
+    double endR, {
+    bool dimSide = false,
+    bool capStart = true,
+    bool capEnd = true,
+  }) {
+    final _Projected pa = view.project(a);
+    final _Projected pb = view.project(b);
+    final double depth = (pa.depth + pb.depth) * 0.5;
+    final double rA = (startR * pa.scale).clamp(2.0, 40.0);
+    final double rB = (endR * pb.scale).clamp(1.8, 34.0);
+    final Color hi = dimSide ? Color.lerp(midColor, hiColor, 0.58)! : hiColor;
+    final Color mid = dimSide ? Color.lerp(shColor, midColor, 0.68)! : midColor;
+
+    queue.add(
+      _DrawItem(depth, (canvas) {
+        final Offset seg = pb.offset - pa.offset;
+        final double segLen = seg.distance;
+        if (segLen < 0.5) {
+          canvas.drawCircle(pa.offset, rA, Paint()..color = mid..blendMode = mode);
+          return;
+        }
+        final Offset unit = seg / segLen;
+        final Offset perp = Offset(-unit.dy, unit.dx);
+        final Offset p1 = pa.offset + perp * rA;
+        final Offset p2 = pa.offset - perp * rA;
+        final Offset p3 = pb.offset - perp * rB;
+        final Offset p4 = pb.offset + perp * rB;
+
+        final Path hull = Path()
+          ..moveTo(p1.dx, p1.dy)
+          ..lineTo(p4.dx, p4.dy)
+          ..lineTo(p3.dx, p3.dy)
+          ..lineTo(p2.dx, p2.dy)
+          ..close();
+
+        canvas.drawPath(
+          hull,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[hi, mid, shColor],
+              stops: const <double>[0.0, 0.50, 1.0],
+            ).createShader(
+              Rect.fromPoints(pa.offset - perp * rA, pb.offset + perp * rB),
+            )
+            ..blendMode = mode,
+        );
+        if (capStart) {
+          canvas.drawCircle(pa.offset, rA, Paint()..color = hi..blendMode = mode);
+        }
+        if (capEnd) {
+          canvas.drawCircle(pb.offset, rB, Paint()..color = mid..blendMode = mode);
+        }
+        canvas.drawLine(
+          p1,
+          p4,
+          Paint()
+            ..color = (isOperator
+                    ? CinemaColors.cinemaAmber
+                    : CinemaColors.crispOffWhite)
+                .withValues(alpha: isOperator ? 0.22 : 0.30)
+            ..strokeWidth = 0.9,
+        );
+      }),
+    );
+  }
+
+  void addWedgeFoot(_Vec3 ankle, bool dimSide) {
+    final _Vec3 toe = ankle + rig.fwd * 0.16 + const _Vec3(0, -0.02, 0);
+    final _Vec3 heel = ankle - rig.fwd * 0.05;
+    addTaperedSegment(heel, toe, 0.044, 0.036, dimSide: dimSide);
+  }
+
+  // Legs (quad taper + kneecap + calf taper + sculpted wedge foot)
+  addTaperedSegment(rig.lHp, rig.lKn, 0.092, 0.068, dimSide: true);
+  addTaperedSegment(rig.lKn, rig.lFt, 0.066, 0.044, dimSide: true);
+  addWedgeFoot(rig.lFt, true);
+
+  addTaperedSegment(rig.rHp, rig.rKn, 0.092, 0.068);
+  addTaperedSegment(rig.rKn, rig.rFt, 0.066, 0.044);
+  addWedgeFoot(rig.rFt, false);
+
+  // Sculpted 3D Pelvis / Hip Bridge Capsule
+  addTaperedSegment(rig.lHp, rig.rHp, 0.094, 0.094);
+
+  // Arms (deltoid taper + elbow + forearm taper to slim wrist + palm mitt)
+  addTaperedSegment(rig.lSh, rig.lEl, 0.066, 0.050, dimSide: true);
+  addTaperedSegment(rig.lEl, rig.lHn, 0.048, 0.034, dimSide: true);
+  addTaperedSegment(rig.rSh, rig.rEl, 0.066, 0.050);
+  addTaperedSegment(rig.rEl, rig.rHn, 0.048, 0.034);
+
+  // Articulated 2-part Anatomical Torso (pelvis -> waist -> sculpted ribcage)
+  final _Projected pLSh = view.project(rig.lSh);
+  final _Projected pRSh = view.project(rig.rSh);
+  final _Projected pLHp = view.project(rig.lHp);
+  final _Projected pRHp = view.project(rig.rHp);
+  final _Projected pWaist = view.project(rig.waist);
+  final _Projected pChest = view.project(rig.chest);
+  final double torsoDepth =
+      (pLSh.depth + pRSh.depth + pLHp.depth + pRHp.depth + pWaist.depth) / 5.0;
+
+  queue.add(
+    _DrawItem(torsoDepth, (canvas) {
+      final double waistHalf = (pRSh.offset - pLSh.offset).distance * 0.34;
+      final Offset shDir = (pRSh.offset - pLSh.offset);
+      final double shLen = shDir.distance;
+      final Offset shUnit = shLen > 0.5 ? shDir / shLen : const Offset(1, 0);
+      final Offset waistL = pWaist.offset - shUnit * waistHalf;
+      final Offset waistR = pWaist.offset + shUnit * waistHalf;
+
+      final Path torso = Path()
+        ..moveTo(pLSh.offset.dx, pLSh.offset.dy)
+        ..quadraticBezierTo(
+          pChest.offset.dx,
+          pChest.offset.dy - shLen * 0.24,
+          pRSh.offset.dx,
+          pRSh.offset.dy,
+        )
+        ..quadraticBezierTo(waistR.dx, waistR.dy, pRHp.offset.dx, pRHp.offset.dy)
+        ..lineTo(pLHp.offset.dx, pLHp.offset.dy)
+        ..quadraticBezierTo(waistL.dx, waistL.dy, pLSh.offset.dx, pLSh.offset.dy)
+        ..close();
+
+      canvas.drawPath(
+        torso,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[hiColor, midColor, shColor],
+            stops: const <double>[0.0, 0.48, 1.0],
+          ).createShader(torso.getBounds())
+          ..blendMode = mode,
+      );
+      canvas.drawPath(
+        torso,
+        Paint()
+          ..color = isOperator
+              ? CinemaColors.cinemaAmber.withValues(alpha: 0.44)
+              : CinemaColors.crispOffWhite.withValues(alpha: 0.28)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+      // Subtle sculpted clavicle seam line
+      canvas.drawLine(
+        Offset.lerp(pLSh.offset, pRSh.offset, 0.22)!,
+        Offset.lerp(pLSh.offset, pRSh.offset, 0.78)!,
+        Paint()
+          ..color = shColor.withValues(alpha: 0.28)
+          ..strokeWidth = 1.0,
+      );
+    }),
+  );
+
+  // Cylindrical neck + **100% FACELESS sculpted anatomical 3D head**
+  // (smooth cranium -> tapered jawline/chin; ZERO eyes, ZERO nose dot, ZERO gaze cone!)
+  addTaperedSegment(rig.chest, rig.neck, 0.060, 0.052);
+  final _Projected pHead = view.project(rig.head);
+  final double headW = (0.140 * pHead.scale).clamp(7.5, 52.0);
+  final double headH = headW * 1.26;
+  queue.add(
+    _DrawItem(pHead.depth - 0.04, (canvas) {
+      canvas.save();
+      canvas.translate(pHead.offset.dx, pHead.offset.dy);
+      canvas.rotate(rig.headTilt);
+
+      final Rect oval = Rect.fromCenter(
+        center: Offset.zero,
+        width: headW * 2.0,
+        height: headH * 2.0,
+      );
+      final Path headShape = Path()
+        ..moveTo(0, -headH)
+        ..cubicTo(headW * 0.98, -headH, headW * 1.04, -headH * 0.10, headW * 0.80, headH * 0.48)
+        ..quadraticBezierTo(headW * 0.36, headH * 1.02, 0, headH * 1.02)
+        ..quadraticBezierTo(-headW * 0.36, headH * 1.02, -headW * 0.80, headH * 0.48)
+        ..cubicTo(-headW * 1.04, -headH * 0.10, -headW * 0.98, -headH, 0, -headH)
+        ..close();
+
+      canvas.drawPath(
+        headShape,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.32, -0.40),
+            radius: 0.98,
+            colors: isOperator
+                ? const <Color>[Color(0xFF727A90), Color(0xFF2B303C), Color(0xFF13151C)]
+                : isCameraGhost
+                    ? const <Color>[Color(0xFFFFFFFF), Color(0xCCF5D49B), Color(0x667C859C)]
+                    : const <Color>[
+                        Color(0xFFFFFFFF),
+                        Color(0xFFDCE1EC),
+                        Color(0xFF565E72),
+                      ],
+            stops: const <double>[0.0, 0.56, 1.0],
+          ).createShader(oval)
+          ..blendMode = mode,
+      );
+      // Soft cranial specular sheen — completely smooth & faceless
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(-headW * 0.30, -headH * 0.38),
+          width: headW * 0.46,
+          height: headH * 0.28,
+        ),
+        Paint()..color = const Color(0x55FFFFFF),
+      );
+      canvas.restore();
+
+      // Graduation mortarboard cap attached cleanly atop the head
+      if (rig.hasGradCap) {
+        _drawGradCap(
+          canvas,
+          view,
+          rig.head + const _Vec3(0, 0.15, 0),
+          rig.right,
+          rig.fwd,
+          isCameraGhost: isCameraGhost,
+        );
+      }
+    }),
+  );
+
+  // Floating graduation cap for Cap Toss pose
+  if (rig.floatingCapPos != null) {
+    final _Vec3 capPos = rig.floatingCapPos!;
+    final double d = view.project(capPos).depth;
+    queue.add(
+      _DrawItem(d, (canvas) {
+        _drawGradCap(
+          canvas,
+          view,
+          capPos,
+          rig.right * 0.95 + const _Vec3(0, 0.18, 0),
+          rig.fwd,
+          isCameraGhost: isCameraGhost,
+        );
+      }),
+    );
+  }
+
+  // Rolled graduation diploma scroll
+  if (rig.diplomaInRight) {
+    addTaperedSegment(
+      rig.rHn - rig.right * 0.04,
+      rig.rHn + rig.right * 0.26 + const _Vec3(0, 0.12, 0),
+      0.032,
+      0.032,
+    );
+  }
+
+  // Sleek 3D smartphone prop for Selfie / Mirror Selfie poses
+  if (rig.phonePos != null) {
+    final _Projected pp = view.project(rig.phonePos!);
+    final double pw = (0.095 * pp.scale).clamp(6.0, 26.0);
+    final double ph = pw * 1.95;
+    queue.add(
+      _DrawItem(pp.depth - 0.05, (canvas) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: pp.offset, width: pw, height: ph),
+            const Radius.circular(3.0),
+          ),
+          Paint()..color = isCameraGhost ? CinemaColors.cinemaAmber.withValues(alpha: 0.72) : const Color(0xFF1A1D24),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: pp.offset, width: pw, height: ph),
+            const Radius.circular(3.0),
+          ),
+          Paint()
+            ..color = CinemaColors.cinemaAmber
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2,
+        );
+      }),
+    );
+  }
+
+  // Handheld ceramic cup prop for Café Cup pose
+  if (rig.cupPos != null) {
+    final _Projected cp = view.project(rig.cupPos!);
+    final double cr = (0.052 * cp.scale).clamp(3.8, 15.0);
+    queue.add(
+      _DrawItem(cp.depth - 0.04, (canvas) {
+        canvas.drawCircle(
+          cp.offset,
+          cr,
+          Paint()..color = isCameraGhost ? const Color(0xCCF5E6D0) : CinemaColors.crispOffWhite,
+        );
+      }),
+    );
+  }
+}
+
+void _drawGradCap(
+  Canvas canvas,
+  _ViewCamera view,
+  _Vec3 center,
+  _Vec3 right,
+  _Vec3 fwd, {
+  required bool isCameraGhost,
+}) {
+  final _Vec3 a = center - right * 0.25 - fwd * 0.22;
+  final _Vec3 b = center + right * 0.25 - fwd * 0.22;
+  final _Vec3 c = center + right * 0.25 + fwd * 0.22;
+  final _Vec3 d = center - right * 0.25 + fwd * 0.22;
+  final Path board = Path()
+    ..moveTo(view.project(a).offset.dx, view.project(a).offset.dy)
+    ..lineTo(view.project(b).offset.dx, view.project(b).offset.dy)
+    ..lineTo(view.project(c).offset.dx, view.project(c).offset.dy)
+    ..lineTo(view.project(d).offset.dx, view.project(d).offset.dy)
+    ..close();
+  canvas.drawPath(
+    board,
+    Paint()..color = isCameraGhost ? const Color(0xAA1A1C24) : const Color(0xFF1A1C24),
+  );
+  canvas.drawPath(
+    board,
+    Paint()
+      ..color = CinemaColors.cinemaAmber.withValues(alpha: 0.72)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1,
+  );
+  final Offset tasselStart = view.project(c).offset;
+  final Offset tasselEnd = view.project(c + const _Vec3(0, -0.18, 0)).offset;
+  canvas.drawLine(
+    tasselStart,
+    tasselEnd,
+    Paint()
+      ..color = CinemaColors.cinemaAmber
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round,
+  );
+}
+
+// ── Cinema Video Blocking 3D Painter ─────────────────────────────────────────
+
 class _Volumetric3DPainter extends CustomPainter {
   _Volumetric3DPainter({
     required this.shot,
@@ -274,8 +884,6 @@ class _Volumetric3DPainter extends CustomPainter {
   final bool isCameraGhost;
   final bool screenGlow;
 
-  static final _Vec3 _keyLight = const _Vec3(-0.55, 0.72, -0.42).normalized();
-
   _Vec3 _toWorld(BlueprintPoint top, BlueprintPoint side) {
     final double x = (top.x - 0.5) * 3.0;
     final double z = (top.y - 0.45) * 3.2;
@@ -283,15 +891,40 @@ class _Volumetric3DPainter extends CustomPainter {
     return _Vec3(x, y, z);
   }
 
-  _ViewCamera _buildViewCamera(Size size, _Vec3 camPos, _Vec3 aimPos, double t) {
+  /// Computes total horizontal distance traveled along a top-down Bezier curve
+  /// AND cumulative distance up to [t], preventing ANY random walking when a
+  /// character or camera operator is supposed to stand still!
+  ({double total, double atT}) _measureFloorTravel(
+    CubicBezier2D topPath,
+    double t,
+  ) {
+    const int steps = 24;
+    double total = 0.0;
+    double atT = 0.0;
+    const BlueprintPoint ground = (x: 0.5, y: 0.08);
+    _Vec3 prev = _toWorld(topPath.evaluate(0.0), ground);
+    for (int i = 1; i <= steps; i++) {
+      final double u = i / steps;
+      final _Vec3 cur = _toWorld(topPath.evaluate(u), ground);
+      final double dx = cur.x - prev.x;
+      final double dz = cur.z - prev.z;
+      final double d = math.sqrt(dx * dx + dz * dz);
+      total += d;
+      if (u <= t) atT = total;
+      prev = cur;
+    }
+    return (total: total, atT: atT);
+  }
+
+  _ViewCamera _buildViewCamera(Size size, _Vec3 camPos, _Vec3 aimPos) {
     final Offset center = Offset(size.width * 0.5, size.height * 0.53);
     final double baseFocal = math.min(size.width, size.height) * 0.96;
 
     if (preset == Stage3DViewPreset.lensPov) {
       final _Vec3 origin = isCameraGhost
-          ? _Vec3(camPos.x, math.max(0.55, camPos.y), camPos.z + 0.65)
+          ? _Vec3(camPos.x, math.max(0.55, camPos.y), camPos.z + 0.72)
           : camPos;
-      final _Vec3 target = _Vec3(aimPos.x, math.max(0.65, aimPos.y), aimPos.z);
+      final _Vec3 target = _Vec3(aimPos.x, math.max(0.68, aimPos.y), aimPos.z);
       final _Vec3 fwd = (target - origin).normalized();
       final double rollRad = shot.targetRollDegrees * math.pi / 180.0;
       final _Vec3 worldUp = _Vec3(math.sin(rollRad), math.cos(rollRad), 0);
@@ -303,16 +936,16 @@ class _Volumetric3DPainter extends CustomPainter {
         right: right,
         up: up,
         forward: fwd,
-        focal: baseFocal * (isCameraGhost ? 0.95 : 1.06),
+        focal: baseFocal * (isCameraGhost ? 0.98 : 1.08),
         screenCenter: isCameraGhost
             ? Offset(size.width * 0.5, size.height * 0.56)
             : center,
       );
     }
 
-    final double yaw = orbitNotifier?.value.yaw ?? 0.56;
-    final double pitch = orbitNotifier?.value.pitch ?? 0.34;
-    final double dist = orbitNotifier?.value.dist ?? 4.45;
+    final double yaw = orbitNotifier?.value.yaw ?? 0.54;
+    final double pitch = orbitNotifier?.value.pitch ?? 0.30;
+    final double dist = orbitNotifier?.value.dist ?? 4.35;
     const _Vec3 target = _Vec3(0.0, 0.78, 0.0);
 
     final _Vec3 origin = _Vec3(
@@ -332,6 +965,132 @@ class _Volumetric3DPainter extends CustomPainter {
       forward: fwd,
       focal: baseFocal,
       screenCenter: center,
+    );
+  }
+
+  _MannequinRig _buildBlockingRig({
+    required _Vec3 basePos,
+    required _Vec3 lookAt,
+    required bool isOperator,
+    required bool isWalking,
+    required double walkPhase,
+    required double t,
+    required double crouchFactor,
+    bool raiseCup = false,
+    bool raiseToast = false,
+    bool concertSway = false,
+    bool seated = false,
+  }) {
+    final double heading = math.atan2(lookAt.x - basePos.x, lookAt.z - basePos.z);
+    final _Vec3 right = _Vec3(math.cos(heading), 0, -math.sin(heading));
+    final _Vec3 fwd = _Vec3(math.sin(heading), 0, math.cos(heading));
+
+    // Only stride when actually traveling along the floor!
+    final double swing = isWalking ? math.sin(walkPhase) * 0.24 : 0.0;
+    final double bob = isWalking ? math.sin(walkPhase).abs() * 0.032 : 0.0;
+    final double sway = concertSway ? math.sin(t * math.pi * 2) * 0.06 : 0.0;
+    final double drop = crouchFactor * 0.34 + (seated ? 0.30 : 0.0);
+
+    _Vec3 loc(double r, double h, double f) =>
+        basePos +
+        right * (r + (h > 0.9 ? sway : 0.0)) +
+        _Vec3(0, math.max(0.03, h + bob - drop * (h / 1.4)), 0) +
+        fwd * f;
+
+    final _Vec3 pelvis = loc(0, 0.88, 0);
+    final _Vec3 waist = loc(0, 1.08, 0);
+    final _Vec3 chest = loc(0, 1.32, isOperator ? 0.05 : 0.0);
+    final _Vec3 neck = loc(0, 1.46, isOperator ? 0.07 : 0.0);
+    final _Vec3 head = loc(0, 1.65, isOperator ? 0.09 : 0.0);
+
+    final _Vec3 lSh = loc(-0.21, 1.35, 0);
+    final _Vec3 rSh = loc(0.21, 1.35, 0);
+
+    // Expressive studied arm actions per video category (zero robotic stiffness)
+    final double cupLift = raiseCup ? (math.sin(t * math.pi).clamp(0.0, 1.0) * 0.16) : 0.0;
+    final double toastLift = raiseToast ? (math.sin(t * math.pi).clamp(0.0, 1.0) * 0.22) : 0.0;
+
+    final _Vec3 lEl = isOperator
+        ? loc(-0.21, 1.15, 0.24)
+        : concertSway
+            ? loc(-0.28, 1.10, 0.12)
+            : loc(-0.26, 1.05, -swing * 0.65);
+    final _Vec3 rEl = isOperator
+        ? loc(0.21, 1.15, 0.24)
+        : (raiseCup || raiseToast)
+            ? loc(0.28, 1.12, 0.20)
+            : concertSway
+                ? loc(0.32, 1.38, 0.10)
+                : loc(0.26, 1.05, swing * 0.65);
+    final _Vec3 lHn = isOperator
+        ? loc(-0.14, 1.24, 0.44)
+        : concertSway
+            ? loc(-0.22, 0.90, 0.20)
+            : loc(-0.24, 0.78, -swing * 1.05);
+    final _Vec3 rHn = isOperator
+        ? loc(0.14, 1.24, 0.44)
+        : raiseCup
+            ? loc(0.14, 1.24 + cupLift, 0.34)
+            : raiseToast
+                ? loc(0.16, 1.30 + toastLift, 0.40)
+                : concertSway
+                    ? loc(0.34, 1.72, 0.16)
+                    : loc(0.24, 0.78, swing * 1.05);
+
+    // Contrapposto planted feet when stationary (zero marching in place!)
+    final _Vec3 lHp = loc(-0.105, 0.86, 0);
+    final _Vec3 rHp = loc(0.105, 0.86, 0);
+    final _Vec3 lKn = seated
+        ? loc(-0.12, 0.56, 0.36)
+        : isWalking
+            ? loc(-0.115, 0.45, swing * 0.85 + crouchFactor * 0.18)
+            : loc(-0.125, 0.45, 0.04 + crouchFactor * 0.20);
+    final _Vec3 rKn = seated
+        ? loc(0.12, 0.56, 0.36)
+        : isWalking
+            ? loc(0.115, 0.45, -swing * 0.85 + crouchFactor * 0.18)
+            : loc(0.125, 0.45, -0.02 + crouchFactor * 0.20);
+
+    final _Vec3 lFt = seated
+        ? basePos - right * 0.12 + fwd * 0.38 + const _Vec3(0, 0.04, 0)
+        : isWalking
+            ? _Vec3(
+                basePos.x - right.x * 0.12 + fwd.x * (swing * 1.08),
+                0.04,
+                basePos.z - right.z * 0.12 + fwd.z * (swing * 1.08),
+              )
+            : basePos - right * 0.13 + fwd * 0.04 + const _Vec3(0, 0.04, 0);
+    final _Vec3 rFt = seated
+        ? basePos + right * 0.12 + fwd * 0.38 + const _Vec3(0, 0.04, 0)
+        : isWalking
+            ? _Vec3(
+                basePos.x + right.x * 0.12 - fwd.x * (swing * 1.08),
+                0.04,
+                basePos.z + right.z * 0.12 - fwd.z * (swing * 1.08),
+              )
+            : basePos + right * 0.13 - fwd * 0.04 + const _Vec3(0, 0.04, 0);
+
+    return _MannequinRig(
+      pelvis: pelvis,
+      waist: waist,
+      chest: chest,
+      neck: neck,
+      head: head,
+      lSh: lSh,
+      rSh: rSh,
+      lEl: lEl,
+      rEl: rEl,
+      lHn: lHn,
+      rHn: rHn,
+      lHp: lHp,
+      rHp: rHp,
+      lKn: lKn,
+      rKn: rKn,
+      lFt: lFt,
+      rFt: rFt,
+      fwd: fwd,
+      right: right,
+      cupPos: (raiseCup || raiseToast) ? rHn + const _Vec3(0, 0.06, 0) : null,
     );
   }
 
@@ -357,56 +1116,82 @@ class _Volumetric3DPainter extends CustomPainter {
       kinematics.aimSidePath.evaluate(t),
     );
 
-    final _ViewCamera view = _buildViewCamera(size, camPos, aimPos, t);
+    final subjTravel = _measureFloorTravel(kinematics.subjectTopPath, t);
+    final camTravel = _measureFloorTravel(kinematics.cameraTopPath, t);
+
+    // Strictly velocity-driven walking: zero marching when stationary!
+    final bool subjWalks = subjTravel.total > 0.24;
+    final bool camWalks = camTravel.total > 0.24;
+
+    final _ViewCamera view = _buildViewCamera(size, camPos, aimPos);
 
     if (!isCameraGhost) {
-      _drawCycloramaBackdrop(canvas, size);
-      _drawReflectiveStudioFloor(canvas, view, subjPos, camPos);
+      _drawStudioCyclorama(canvas, size);
+      _drawStudioFloor(canvas, view, subjPos, camPos);
       _drawFloorTrajectoryRibbon(canvas, view, t);
-    } else {
-      _drawGhostMotionRibbon(canvas, view, t);
     }
 
     final List<_DrawItem> queue = <_DrawItem>[];
 
-    // Context-aware 3D hero props & characters
     final bool isCouples = shot.occasion == OccasionCategory.couplesPortraits;
-    final bool isAuto = shot.occasion == OccasionCategory.carBikeRollers;
     final bool isCafe = shot.occasion == OccasionCategory.coffeeFoodAesthetics ||
-        shot.movementType == MovementType.overheadFlatLayGlide;
+        shot.id.startsWith('vdt_');
+    final bool isToast = shot.id.startsWith('cto_');
+    final bool isConcert = shot.id.startsWith('apm_') || shot.id.startsWith('sbl_');
+    final bool isMoto = shot.id.startsWith('cmo_');
+    final bool isCar = shot.occasion == OccasionCategory.carBikeRollers && !isMoto;
 
-    if (isAuto) {
+    if (isCar) {
       _enqueueSportsCar(queue, view, subjPos, gazePt);
+    } else if (isMoto) {
+      _enqueueMotorcycle(queue, view, subjPos, gazePt);
     } else {
-      if (isCafe) {
-        _enqueueCafeTable(queue, view, subjPos + const _Vec3(0, 0, 0.56));
+      if (isCafe || isToast) {
+        _enqueueCafeTable(queue, view, subjPos + const _Vec3(0, 0, 0.56), t);
       }
-      _enqueueHumanoid(
+      _enqueueFacelessMannequin(
         queue,
         view,
-        basePos: subjPos,
-        lookAt: gazePt,
-        t: t,
+        _buildBlockingRig(
+          basePos: subjPos,
+          lookAt: gazePt,
+          isOperator: false,
+          isWalking: subjWalks && !isCafe && !isToast,
+          walkPhase: subjTravel.atT * 4.4,
+          t: t,
+          crouchFactor: 0.0,
+          raiseCup: isCafe,
+          raiseToast: isToast,
+          concertSway: isConcert,
+          seated: isCafe && !subjWalks,
+        ),
         isOperator: false,
-        isWalking: _shouldWalk(shot.movementType),
-        crouchFactor: 0.0,
+        isCameraGhost: isCameraGhost,
+        screenGlow: screenGlow,
       );
-      if (isCouples) {
-        _enqueueHumanoid(
+      if (isCouples || isToast) {
+        _enqueueFacelessMannequin(
           queue,
           view,
-          basePos: subjPos + const _Vec3(0.56, 0.0, -0.10),
-          lookAt: subjPos,
-          t: (t + 0.18) % 1.0,
+          _buildBlockingRig(
+            basePos: subjPos + const _Vec3(0.56, 0.0, -0.08),
+            lookAt: subjPos,
+            isOperator: false,
+            isWalking: subjWalks && !isToast,
+            walkPhase: (subjTravel.atT * 4.4) + 1.2,
+            t: t,
+            crouchFactor: 0.0,
+            raiseToast: isToast,
+          ),
           isOperator: false,
-          isWalking: _shouldWalk(shot.movementType),
-          crouchFactor: 0.0,
+          isCameraGhost: isCameraGhost,
+          screenGlow: screenGlow,
           tintWarm: true,
         );
       }
     }
 
-    // Draw 3D Camera Operator + Extruded Cinema Camera Rig in Orbit & Top modes
+    // 3D Camera Operator + Extruded Cinema Rig in Orbit & Top modes
     if (!isCameraGhost && preset != Stage3DViewPreset.lensPov) {
       final _Vec3 camDir = (aimPos - camPos).normalized();
       final _Vec3 opPos = _Vec3(
@@ -415,107 +1200,67 @@ class _Volumetric3DPainter extends CustomPainter {
         camPos.z - camDir.z * 0.62,
       );
       final double crouch = ((0.95 - camPos.y) / 0.72).clamp(0.0, 0.85);
-      _enqueueHumanoid(
+      _enqueueFacelessMannequin(
         queue,
         view,
-        basePos: opPos,
-        lookAt: aimPos,
-        t: t,
+        _buildBlockingRig(
+          basePos: opPos,
+          lookAt: aimPos,
+          isOperator: true,
+          isWalking: camWalks,
+          walkPhase: camTravel.atT * 4.2,
+          t: t,
+          crouchFactor: crouch,
+        ),
         isOperator: true,
-        isWalking: true,
-        crouchFactor: crouch,
+        isCameraGhost: false,
+        screenGlow: false,
       );
       _enqueueCinemaRig(queue, view, camPos, aimPos);
     }
 
-    // Painter's algorithm: farthest first
     queue.sort((a, b) => b.depth.compareTo(a.depth));
     for (final _DrawItem item in queue) {
       item.paintFn(canvas);
     }
   }
 
-  bool _shouldWalk(MovementType type) {
-    return type == MovementType.lowAngleTracking ||
-        type == MovementType.dollyPushIn ||
-        type == MovementType.slowPullBackReveal;
-  }
-
-  void _drawCycloramaBackdrop(Canvas canvas, Size size) {
-    final Rect full = Offset.zero & size;
-    canvas.drawRect(
-      full,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            Color(0xFF1D202A),
-            Color(0xFF111319),
-            Color(0xFF07070A),
-          ],
-          stops: <double>[0.0, 0.56, 1.0],
-        ).createShader(full),
-    );
-
-    // Dual studio softbox halos (warm amber key + cool cyan edge fill)
-    final Offset keyGlow = Offset(size.width * 0.24, size.height * 0.16);
-    canvas.drawCircle(
-      keyGlow,
-      size.width * 0.58,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: <Color>[Color(0x2AF5A623), Color(0x00000000)],
-        ).createShader(Rect.fromCircle(center: keyGlow, radius: size.width * 0.58)),
-    );
-    final Offset rimGlow = Offset(size.width * 0.84, size.height * 0.28);
-    canvas.drawCircle(
-      rimGlow,
-      size.width * 0.48,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: <Color>[Color(0x1E4BA8C8), Color(0x00000000)],
-        ).createShader(Rect.fromCircle(center: rimGlow, radius: size.width * 0.48)),
-    );
-  }
-
-  void _drawReflectiveStudioFloor(
+  void _drawStudioFloor(
     Canvas canvas,
     _ViewCamera view,
     _Vec3 subjPos,
     _Vec3 camPos,
   ) {
-    // Soft radial studio cyclorama floor glow
     final _Projected floorCenter = view.project(const _Vec3(0, 0.0, 0));
     final double poolR = (2.6 * floorCenter.scale).clamp(120.0, 520.0);
-    final Rect floorPool =
-        Rect.fromCenter(center: floorCenter.offset, width: poolR * 2.2, height: poolR * 1.15);
+    final Rect floorPool = Rect.fromCenter(
+      center: floorCenter.offset,
+      width: poolR * 2.2,
+      height: poolR * 1.15,
+    );
     canvas.drawOval(
       floorPool,
       Paint()
         ..shader = const RadialGradient(
-          colors: <Color>[
-            Color(0x283A4152),
-            Color(0x12222732),
-            Color(0x00000000),
-          ],
+          colors: <Color>[Color(0x283A4152), Color(0x12222732), Color(0x00000000)],
           stops: <double>[0.0, 0.55, 1.0],
         ).createShader(floorPool),
     );
 
-    // Subtle depth-faded studio floor crosshairs & concentric rings
     final Paint gridPaint = Paint()
       ..color = const Color(0x0DFFFFFF)
       ..strokeWidth = 0.65;
-
     for (double i = -2; i <= 2; i += 1.0) {
-      final _Projected a = view.project(_Vec3(i, 0, -2.6));
-      final _Projected b = view.project(_Vec3(i, 0, 2.6));
-      canvas.drawLine(a.offset, b.offset, gridPaint);
-
-      final _Projected c = view.project(_Vec3(-2.6, 0, i));
-      final _Projected d = view.project(_Vec3(2.6, 0, i));
-      canvas.drawLine(c.offset, d.offset, gridPaint);
+      canvas.drawLine(
+        view.project(_Vec3(i, 0, -2.6)).offset,
+        view.project(_Vec3(i, 0, 2.6)).offset,
+        gridPaint,
+      );
+      canvas.drawLine(
+        view.project(_Vec3(-2.6, 0, i)).offset,
+        view.project(_Vec3(2.6, 0, i)).offset,
+        gridPaint,
+      );
     }
 
     for (final ({double r, double alpha}) spec in const [
@@ -543,88 +1288,33 @@ class _Volumetric3DPainter extends CustomPainter {
       );
     }
 
-    // Warm key spotlight pool under hero subject
-    final _Projected heroFloor = view.project(_Vec3(subjPos.x, 0.008, subjPos.z));
-    final double spotR = (0.85 * heroFloor.scale).clamp(32.0, 170.0);
-    final Rect spotRect =
-        Rect.fromCenter(center: heroFloor.offset, width: spotR * 2.2, height: spotR * 1.05);
-    canvas.drawOval(
-      spotRect,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: <Color>[
-            Color(0x2EF5A623),
-            Color(0x0CF5A623),
-            Color(0x00000000),
-          ],
-          stops: <double>[0.0, 0.55, 1.0],
-        ).createShader(spotRect),
+    _drawSoftGroundShadow(
+      canvas,
+      view,
+      subjPos,
+      shot.occasion == OccasionCategory.carBikeRollers ? 1.15 : 0.44,
+      0.78,
     );
-
-    // Subtle glossy floor reflection silhouette beneath subject
-    if (preset != Stage3DViewPreset.top && preset != Stage3DViewPreset.lensPov) {
-      final _Projected reflPt = view.project(_Vec3(subjPos.x, 0.005, subjPos.z));
-      final double rw = (0.28 * reflPt.scale).clamp(12.0, 56.0);
-      final double rh = (0.68 * reflPt.scale).clamp(24.0, 125.0);
-      final Rect reflRect =
-          Rect.fromCenter(center: reflPt.offset + Offset(0, rh * 0.42), width: rw * 1.6, height: rh);
-      canvas.drawOval(
-        reflRect,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[
-              Color(0x20E8ECF4),
-              Color(0x00000000),
-            ],
-          ).createShader(reflRect),
-      );
-    }
-
-    // Soft ambient occlusion contact shadows under subject & camera rig
-    void drawShadow(_Vec3 world, double radius, double alpha) {
-      final _Projected s = view.project(_Vec3(world.x, 0.01, world.z));
-      final double rx = (radius * s.scale).clamp(12.0, 150.0);
-      final double ry = rx * 0.42;
-      final Rect oval =
-          Rect.fromCenter(center: s.offset, width: rx * 2, height: ry * 2);
-      canvas.drawOval(
-        oval,
-        Paint()
-          ..shader = RadialGradient(
-            colors: <Color>[
-              Color.fromARGB((alpha * 255).round(), 0, 0, 0),
-              Color.fromARGB((alpha * 90).round(), 0, 0, 0),
-              const Color(0x00000000),
-            ],
-            stops: const <double>[0.0, 0.55, 1.0],
-          ).createShader(oval),
-      );
-    }
-
-    drawShadow(subjPos, shot.occasion == OccasionCategory.carBikeRollers ? 1.15 : 0.44, 0.78);
     if (preset != Stage3DViewPreset.lensPov) {
-      drawShadow(camPos, 0.36, 0.52);
+      _drawSoftGroundShadow(canvas, view, camPos, 0.36, 0.52);
     }
   }
 
-  void _drawFloorTrajectoryRibbon(
-    Canvas canvas,
-    _ViewCamera view,
-    double t,
-  ) {
+  void _drawFloorTrajectoryRibbon(Canvas canvas, _ViewCamera view, double t) {
     const int samples = 40;
     final Path ghost = Path();
     final Path active = Path();
 
     for (int i = 0; i <= samples; i++) {
       final double u = i / samples;
-      final _Vec3 pt = _toWorld(
-        kinematics.cameraTopPath.evaluate(u),
-        kinematics.cameraSidePath.evaluate(u),
-      );
-      final Offset s = view.project(pt).offset;
+      final Offset s = view
+          .project(
+            _toWorld(
+              kinematics.cameraTopPath.evaluate(u),
+              kinematics.cameraSidePath.evaluate(u),
+            ),
+          )
+          .offset;
       if (i == 0) {
         ghost.moveTo(s.dx, s.dy);
         active.moveTo(s.dx, s.dy);
@@ -639,16 +1329,15 @@ class _Volumetric3DPainter extends CustomPainter {
       Paint()
         ..color = const Color(0x26FFFFFF)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.2
+        ..strokeWidth = 3.0
         ..strokeCap = StrokeCap.round,
     );
-    // Soft glowing outer amber halo ribbon
     canvas.drawPath(
       active,
       Paint()
         ..color = CinemaColors.cinemaAmber.withValues(alpha: 0.28)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 9.5
+        ..strokeWidth = 9.0
         ..strokeCap = StrokeCap.round,
     );
     canvas.drawPath(
@@ -656,400 +1345,8 @@ class _Volumetric3DPainter extends CustomPainter {
       Paint()
         ..color = CinemaColors.cinemaAmber
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.6
+        ..strokeWidth = 3.5
         ..strokeCap = StrokeCap.round,
-    );
-
-    // 3 animated traveling directional pulse dots showing move direction & pace
-    for (int k = 0; k < 3; k++) {
-      final double u = (t + k * 0.33) % 1.0;
-      final double uNext = (u + 0.03).clamp(0.0, 1.0);
-      final _Projected p0 = view.project(
-        _toWorld(
-          kinematics.cameraTopPath.evaluate(u),
-          kinematics.cameraSidePath.evaluate(u),
-        ),
-      );
-      final _Projected p1 = view.project(
-        _toWorld(
-          kinematics.cameraTopPath.evaluate(uNext),
-          kinematics.cameraSidePath.evaluate(uNext),
-        ),
-      );
-      final Offset dir = p1.offset - p0.offset;
-      final double len = dir.distance;
-      final double dotR = (3.4 + (k == 0 ? 1.6 : 0.0)).clamp(2.5, 6.0);
-      canvas.drawCircle(
-        p0.offset,
-        dotR * 2.1,
-        Paint()..color = CinemaColors.cinemaAmber.withValues(alpha: 0.24),
-      );
-      if (len > 1.5) {
-        final Offset unit = dir / len;
-        final Offset perp = Offset(-unit.dy, unit.dx);
-        final Path chevron = Path()
-          ..moveTo(p0.offset.dx + unit.dx * 5.0, p0.offset.dy + unit.dy * 5.0)
-          ..lineTo(
-            p0.offset.dx - unit.dx * 3.5 + perp.dx * 4.2,
-            p0.offset.dy - unit.dy * 3.5 + perp.dy * 4.2,
-          )
-          ..lineTo(
-            p0.offset.dx - unit.dx * 3.5 - perp.dx * 4.2,
-            p0.offset.dy - unit.dy * 3.5 - perp.dy * 4.2,
-          )
-          ..close();
-        canvas.drawPath(chevron, Paint()..color = const Color(0xFFFFE6B3));
-      } else {
-        canvas.drawCircle(p0.offset, dotR, Paint()..color = const Color(0xFFFFE6B3));
-      }
-    }
-  }
-
-  void _drawGhostMotionRibbon(Canvas canvas, _ViewCamera view, double t) {
-    final double yawWave = math.sin(t * math.pi * 2) * 0.25;
-    final Path curve = Path();
-    for (int i = 0; i <= 24; i++) {
-      final double u = i / 24;
-      final Offset p = view
-          .project(_Vec3((u - 0.5) * 2.1 + yawWave, 0.85 + math.sin(u * math.pi) * 0.14, 0))
-          .offset;
-      if (i == 0) {
-        curve.moveTo(p.dx, p.dy);
-      } else {
-        curve.lineTo(p.dx, p.dy);
-      }
-    }
-    canvas.drawPath(
-      curve,
-      Paint()
-        ..color = CinemaColors.cinemaAmber.withValues(alpha: 0.42)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 10.0
-        ..strokeCap = StrokeCap.round
-        ..blendMode = screenGlow ? BlendMode.screen : BlendMode.srcOver,
-    );
-  }
-
-  void _enqueueHumanoid(
-    List<_DrawItem> queue,
-    _ViewCamera view, {
-    required _Vec3 basePos,
-    required _Vec3 lookAt,
-    required double t,
-    required bool isOperator,
-    required bool isWalking,
-    required double crouchFactor,
-    bool tintWarm = false,
-  }) {
-    final double stride = t * math.pi * 4.0;
-    final double swing = isWalking ? math.sin(stride) * 0.24 : 0.03;
-    final double bob = isWalking
-        ? math.sin(stride).abs() * 0.035
-        : math.sin(t * math.pi * 2) * 0.012;
-    final double drop = crouchFactor * 0.34;
-
-    final double heading = math.atan2(
-      lookAt.x - basePos.x,
-      lookAt.z - basePos.z,
-    );
-    final _Vec3 right = _Vec3(math.cos(heading), 0, -math.sin(heading));
-    final _Vec3 fwd = _Vec3(math.sin(heading), 0, math.cos(heading));
-
-    _Vec3 loc(double r, double h, double f) =>
-        basePos + right * r + _Vec3(0, math.max(0.03, h + bob - drop * (h / 1.4)), 0) + fwd * f;
-
-    final _Vec3 chest = loc(0, 1.32, isOperator ? 0.06 : 0);
-    final _Vec3 neck = loc(0, 1.46, isOperator ? 0.08 : 0);
-    final _Vec3 head = loc(0, 1.64, isOperator ? 0.10 : 0);
-
-    final _Vec3 lSh = loc(-0.22, 1.35, 0);
-    final _Vec3 rSh = loc(0.22, 1.35, 0);
-    final _Vec3 lEl = isOperator
-        ? loc(-0.22, 1.16, 0.24)
-        : loc(-0.27, 1.04, -swing * 0.65);
-    final _Vec3 rEl = isOperator
-        ? loc(0.22, 1.16, 0.24)
-        : loc(0.27, 1.04, swing * 0.65);
-    final _Vec3 lHn = isOperator
-        ? loc(-0.14, 1.24, 0.44)
-        : loc(-0.25, 0.78, -swing * 1.1);
-    final _Vec3 rHn = isOperator
-        ? loc(0.14, 1.24, 0.44)
-        : loc(0.25, 0.78, swing * 1.1);
-
-    final _Vec3 lHp = loc(-0.11, 0.86, 0);
-    final _Vec3 rHp = loc(0.11, 0.86, 0);
-    final _Vec3 lKn = loc(-0.12, 0.45, swing * 0.85 + crouchFactor * 0.18);
-    final _Vec3 rKn = loc(0.12, 0.45, -swing * 0.85 + crouchFactor * 0.18);
-    final _Vec3 lFt = _Vec3(basePos.x - right.x * 0.12 + fwd.x * (swing * 1.1), 0.04, basePos.z - right.z * 0.12 + fwd.z * (swing * 1.1));
-    final _Vec3 rFt = _Vec3(basePos.x + right.x * 0.12 - fwd.x * (swing * 1.1), 0.04, basePos.z + right.z * 0.12 - fwd.z * (swing * 1.1));
-
-    final BlendMode mode = (isCameraGhost && screenGlow)
-        ? BlendMode.screen
-        : BlendMode.srcOver;
-
-    final double lit = (fwd.dot(_keyLight) * 0.5 + 0.5).clamp(0.0, 1.0);
-    final Color hiColor = isCameraGhost
-        ? (screenGlow ? const Color(0xDDFFF0CF) : const Color(0xCCF5F7FC))
-        : isOperator
-            ? Color.lerp(const Color(0xFF3E4452), const Color(0xFF60687C), lit)!
-            : tintWarm
-                ? Color.lerp(const Color(0xFFD9BCA8), const Color(0xFFFFF0E6), lit)!
-                : Color.lerp(const Color(0xFFD7DCE6), const Color(0xFFFFFFFF), lit)!;
-    final Color midColor = isCameraGhost
-        ? (screenGlow ? const Color(0xAAF5C878) : const Color(0x99CED3DF))
-        : isOperator
-            ? Color.lerp(const Color(0xFF232731), const Color(0xFF363C4A), lit)!
-            : tintWarm
-                ? Color.lerp(const Color(0xFF9F8271), const Color(0xFFD8B8A4), lit)!
-                : Color.lerp(const Color(0xFF969DB0), const Color(0xFFD2D8E6), lit)!;
-    final Color shColor = isCameraGhost
-        ? const Color(0x55757D91)
-        : isOperator
-            ? const Color(0xFF14161C)
-            : tintWarm
-                ? const Color(0xFF5E4A40)
-                : const Color(0xFF494F60);
-
-    // Volumetric tapered 3D capsule limb with cylindrical 3-stop shading
-    void addTaperedLimb(
-      _Vec3 a,
-      _Vec3 b,
-      double startRadius,
-      double endRadius, {
-      bool dimSide = false,
-    }) {
-      final _Projected pa = view.project(a);
-      final _Projected pb = view.project(b);
-      final double depth = (pa.depth + pb.depth) * 0.5;
-      final double rA = (startRadius * pa.scale).clamp(2.2, 34.0);
-      final double rB = (endRadius * pb.scale).clamp(2.0, 28.0);
-      final Color hi = dimSide ? Color.lerp(midColor, hiColor, 0.55)! : hiColor;
-      final Color mid = dimSide ? Color.lerp(shColor, midColor, 0.68)! : midColor;
-
-      queue.add(
-        _DrawItem(depth, (canvas) {
-          final Offset seg = pb.offset - pa.offset;
-          final double segLen = seg.distance;
-          if (segLen < 0.5) {
-            canvas.drawCircle(
-              pa.offset,
-              rA,
-              Paint()
-                ..color = mid
-                ..blendMode = mode,
-            );
-            return;
-          }
-          final Offset unit = seg / segLen;
-          final Offset perp = Offset(-unit.dy, unit.dx);
-          final Offset p1 = pa.offset + perp * rA;
-          final Offset p2 = pa.offset - perp * rA;
-          final Offset p3 = pb.offset - perp * rB;
-          final Offset p4 = pb.offset + perp * rB;
-
-          final Path hull = Path()
-            ..moveTo(p1.dx, p1.dy)
-            ..lineTo(p4.dx, p4.dy)
-            ..lineTo(p3.dx, p3.dy)
-            ..lineTo(p2.dx, p2.dy)
-            ..close();
-
-          final Paint fillPaint = Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[hi, mid, shColor],
-              stops: const <double>[0.0, 0.52, 1.0],
-            ).createShader(Rect.fromPoints(pa.offset - perp * rA, pb.offset + perp * rB))
-            ..blendMode = mode;
-
-          canvas.drawPath(hull, fillPaint);
-          // Spherical joint caps for seamless clay/mannequin articulation
-          canvas.drawCircle(pa.offset, rA, Paint()..color = hi..blendMode = mode);
-          canvas.drawCircle(pb.offset, rB, Paint()..color = mid..blendMode = mode);
-          // Crisp subtle rim highlight along upper edge
-          canvas.drawLine(
-            p1,
-            p4,
-            Paint()
-              ..color = (isOperator
-                      ? CinemaColors.cinemaAmber
-                      : CinemaColors.crispOffWhite)
-                  .withValues(alpha: isOperator ? 0.24 : 0.30)
-              ..strokeWidth = 1.0,
-          );
-        }),
-      );
-    }
-
-    // Legs (sculpted thighs + tapered calves)
-    addTaperedLimb(lHp, lKn, 0.088, 0.068, dimSide: true);
-    addTaperedLimb(lKn, lFt, 0.066, 0.048, dimSide: true);
-    addTaperedLimb(rHp, rKn, 0.088, 0.068);
-    addTaperedLimb(rKn, rFt, 0.066, 0.048);
-
-    // Arms (sculpted shoulders + tapered forearms)
-    addTaperedLimb(lSh, lEl, 0.064, 0.050, dimSide: true);
-    addTaperedLimb(lEl, lHn, 0.049, 0.036, dimSide: true);
-    addTaperedLimb(rSh, rEl, 0.064, 0.050);
-    addTaperedLimb(rEl, rHn, 0.049, 0.036);
-
-    // Contoured 3D jacket/torso with rounded shoulders & waist taper
-    final _Projected pLSh = view.project(lSh);
-    final _Projected pRSh = view.project(rSh);
-    final _Projected pLHp = view.project(lHp);
-    final _Projected pRHp = view.project(rHp);
-    final _Projected pChest = view.project(chest);
-    final double torsoDepth =
-        (pLSh.depth + pRSh.depth + pLHp.depth + pRHp.depth) * 0.25;
-    queue.add(
-      _DrawItem(torsoDepth, (canvas) {
-        final Offset waistL = Offset.lerp(pLSh.offset, pLHp.offset, 0.62)! +
-            Offset((pRHp.offset.dx - pLHp.offset.dx) * 0.06, 0);
-        final Offset waistR = Offset.lerp(pRSh.offset, pRHp.offset, 0.62)! -
-            Offset((pRHp.offset.dx - pLHp.offset.dx) * 0.06, 0);
-        final Path torso = Path()
-          ..moveTo(pLSh.offset.dx, pLSh.offset.dy)
-          ..quadraticBezierTo(
-            pChest.offset.dx,
-            pChest.offset.dy - (pRSh.offset - pLSh.offset).distance * 0.24,
-            pRSh.offset.dx,
-            pRSh.offset.dy,
-          )
-          ..quadraticBezierTo(
-            waistR.dx,
-            waistR.dy,
-            pRHp.offset.dx,
-            pRHp.offset.dy,
-          )
-          ..lineTo(pLHp.offset.dx, pLHp.offset.dy)
-          ..quadraticBezierTo(
-            waistL.dx,
-            waistL.dy,
-            pLSh.offset.dx,
-            pLSh.offset.dy,
-          )
-          ..close();
-
-        final Rect bounds = torso.getBounds();
-        canvas.drawPath(
-          torso,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[hiColor, midColor, shColor],
-              stops: const <double>[0.0, 0.48, 1.0],
-            ).createShader(bounds)
-            ..blendMode = mode,
-        );
-        canvas.drawPath(
-          torso,
-          Paint()
-            ..color = isOperator
-                ? CinemaColors.cinemaAmber.withValues(alpha: 0.48)
-                : CinemaColors.crispOffWhite.withValues(alpha: 0.34)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4,
-        );
-      }),
-    );
-
-    // Sculpted neck + lit 3D head + soft translucent volumetric gaze cone
-    addTaperedLimb(chest, neck, 0.062, 0.056);
-    final _Projected pHead = view.project(head);
-    final _Projected pGazeL = view.project(head + fwd * 0.85 - right * 0.26);
-    final _Projected pGazeR = view.project(head + fwd * 0.85 + right * 0.26);
-    final _Projected pGazeEnd = view.project(head + fwd * 0.85);
-    final double headR = (0.172 * pHead.scale).clamp(8.5, 64.0);
-    queue.add(
-      _DrawItem(pHead.depth - 0.04, (canvas) {
-        if (!isOperator) {
-          final Path gazeCone = Path()
-            ..moveTo(pHead.offset.dx, pHead.offset.dy)
-            ..lineTo(pGazeL.offset.dx, pGazeL.offset.dy)
-            ..lineTo(pGazeR.offset.dx, pGazeR.offset.dy)
-            ..close();
-          canvas.drawPath(
-            gazeCone,
-            Paint()
-              ..shader = LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: <Color>[
-                  CinemaColors.cinemaAmber.withValues(alpha: isCameraGhost ? 0.20 : 0.30),
-                  const Color(0x00F5A623),
-                ],
-              ).createShader(Rect.fromPoints(pHead.offset, pGazeEnd.offset))
-              ..blendMode = mode,
-          );
-        }
-
-        final Rect r = Rect.fromCircle(center: pHead.offset, radius: headR);
-        canvas.drawCircle(
-          pHead.offset,
-          headR,
-          Paint()
-            ..shader = RadialGradient(
-              center: const Alignment(-0.34, -0.38),
-              radius: 0.96,
-              colors: isOperator
-                  ? const <Color>[Color(0xFF70778C), Color(0xFF2B303C), Color(0xFF14161D)]
-                  : isCameraGhost
-                      ? const <Color>[Color(0xFFFFFFFF), Color(0xCCF5C878), Color(0x55F5A623)]
-                      : const <Color>[
-                          Color(0xFFFFFFFF),
-                          Color(0xFFDCE1EC),
-                          Color(0xFF5D6477),
-                        ],
-              stops: const <double>[0.0, 0.56, 1.0],
-            ).createShader(r)
-            ..blendMode = mode,
-        );
-        // Subtle studio specular highlight dot
-        canvas.drawCircle(
-          pHead.offset + Offset(-headR * 0.32, -headR * 0.34),
-          headR * 0.16,
-          Paint()..color = const Color(0x77FFFFFF),
-        );
-        if (!isOperator) {
-          final _Projected pNose = view.project(head + fwd * 0.17);
-          canvas.drawCircle(
-            pNose.offset,
-            headR * 0.22,
-            Paint()..color = CinemaColors.cinemaAmber,
-          );
-        }
-      }),
-    );
-
-    // Subtle ankle/shoe caps
-    final _Projected pLFt = view.project(lFt);
-    final _Projected pRFt = view.project(rFt);
-    queue.add(
-      _DrawItem(pLFt.depth, (canvas) {
-        canvas.drawCircle(
-          pLFt.offset,
-          (0.08 * pLFt.scale).clamp(2.5, 16),
-          Paint()
-            ..color = isOperator
-                ? CinemaColors.cinemaAmber.withValues(alpha: 0.6)
-                : shColor,
-        );
-      }),
-    );
-    queue.add(
-      _DrawItem(pRFt.depth, (canvas) {
-        canvas.drawCircle(
-          pRFt.offset,
-          (0.08 * pRFt.scale).clamp(2.5, 16),
-          Paint()
-            ..color = isOperator
-                ? CinemaColors.cinemaAmber.withValues(alpha: 0.6)
-                : midColor,
-        );
-      }),
     );
   }
 
@@ -1074,9 +1371,8 @@ class _Volumetric3DPainter extends CustomPainter {
     final _Vec3 crl = p(-0.48, 0.76, -0.68);
     final _Vec3 crr = p(0.48, 0.76, -0.68);
 
-    final double depth = view.project(center).depth;
     queue.add(
-      _DrawItem(depth, (canvas) {
+      _DrawItem(view.project(center).depth, (canvas) {
         void drawQuad(_Vec3 a, _Vec3 b, _Vec3 c, _Vec3 d, Color fill, Color stroke) {
           final Path path = Path()
             ..moveTo(view.project(a).offset.dx, view.project(a).offset.dy)
@@ -1094,59 +1390,27 @@ class _Volumetric3DPainter extends CustomPainter {
           );
         }
 
-        // Sleek sculpted metallic coupe silhouette with glossy glass sheen
         drawQuad(fl, fr, rr, rl, const Color(0xFF282E3A), const Color(0x55FFFFFF));
         drawQuad(cfl, cfr, crr, crl, const Color(0xFF475063), const Color(0x66FFFFFF));
         drawQuad(fl, fr, cfr, cfl, const Color(0xFF1A2838), const Color(0x88CBE8FF));
         drawQuad(rl, rr, crr, crl, const Color(0xFF222732), const Color(0x44FFFFFF));
 
-        // Glowing crimson LED taillight strip
         final _Projected tl = view.project(p(-0.46, 0.34, -1.26));
         final _Projected tr = view.project(p(0.46, 0.34, -1.26));
         canvas.drawLine(
           tl.offset,
           tr.offset,
           Paint()
-            ..color = const Color(0x66E53935)
-            ..strokeWidth = 7.0
-            ..strokeCap = StrokeCap.round,
-        );
-        canvas.drawLine(
-          tl.offset,
-          tr.offset,
-          Paint()
             ..color = const Color(0xFFFF5252)
-            ..strokeWidth = 2.4
+            ..strokeWidth = 2.6
             ..strokeCap = StrokeCap.round,
         );
-
-        // Volumetric LED headlight floor beams
         for (final double side in const <double>[-0.44, 0.44]) {
-          final _Vec3 lamp = p(side, 0.30, 1.28);
-          final _Projected lp = view.project(lamp);
-          final _Projected bl = view.project(p(side - 0.16, 0.02, 2.35));
-          final _Projected br = view.project(p(side + 0.16, 0.02, 2.35));
-          final Path beam = Path()
-            ..moveTo(lp.offset.dx, lp.offset.dy)
-            ..lineTo(bl.offset.dx, bl.offset.dy)
-            ..lineTo(br.offset.dx, br.offset.dy)
-            ..close();
-          canvas.drawPath(
-            beam,
-            Paint()
-              ..shader = LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: <Color>[
-                  CinemaColors.cinemaAmber.withValues(alpha: 0.32),
-                  const Color(0x00F5A623),
-                ],
-              ).createShader(beam.getBounds()),
-          );
+          final _Projected lp = view.project(p(side, 0.30, 1.28));
           final double lr = (0.09 * lp.scale).clamp(3.0, 22.0);
           canvas.drawCircle(
             lp.offset,
-            lr * 2.2,
+            lr * 2.1,
             Paint()..color = CinemaColors.cinemaAmber.withValues(alpha: 0.28),
           );
           canvas.drawCircle(
@@ -1159,11 +1423,55 @@ class _Volumetric3DPainter extends CustomPainter {
     );
   }
 
-  void _enqueueCafeTable(List<_DrawItem> queue, _ViewCamera view, _Vec3 center) {
+  void _enqueueMotorcycle(
+    List<_DrawItem> queue,
+    _ViewCamera view,
+    _Vec3 center,
+    _Vec3 lookAt,
+  ) {
+    final double heading = math.atan2(lookAt.x - center.x, lookAt.z - center.z);
+    final _Vec3 f = _Vec3(math.sin(heading), 0, math.cos(heading));
+    final _Projected fw = view.project(center + f * 0.78 + const _Vec3(0, 0.32, 0));
+    final _Projected rw = view.project(center - f * 0.78 + const _Vec3(0, 0.32, 0));
+    final _Projected tank = view.project(center + const _Vec3(0, 0.68, 0));
+    queue.add(
+      _DrawItem(view.project(center).depth, (canvas) {
+        final double wr = (0.28 * fw.scale).clamp(10.0, 42.0);
+        final Paint tire = Paint()
+          ..color = const Color(0xFF1D2028)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (wr * 0.32).clamp(4.0, 12.0);
+        canvas.drawCircle(fw.offset, wr, tire);
+        canvas.drawCircle(rw.offset, wr, tire);
+        canvas.drawLine(
+          rw.offset,
+          tank.offset,
+          Paint()
+            ..color = const Color(0xFF3A4252)
+            ..strokeWidth = (wr * 0.55).clamp(8.0, 22.0)
+            ..strokeCap = StrokeCap.round,
+        );
+        canvas.drawLine(
+          tank.offset,
+          fw.offset,
+          Paint()
+            ..color = CinemaColors.cinemaAmber
+            ..strokeWidth = (wr * 0.38).clamp(6.0, 14.0)
+            ..strokeCap = StrokeCap.round,
+        );
+      }),
+    );
+  }
+
+  void _enqueueCafeTable(
+    List<_DrawItem> queue,
+    _ViewCamera view,
+    _Vec3 center,
+    double t,
+  ) {
     final _Projected top = view.project(center + const _Vec3(0, 0.72, 0));
     final _Projected base = view.project(center);
     final double rx = (0.42 * top.scale).clamp(16.0, 88.0);
-    final double t = playbackAnimation.value;
     queue.add(
       _DrawItem(top.depth, (canvas) {
         canvas.drawLine(
@@ -1191,27 +1499,6 @@ class _Volumetric3DPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.2,
         );
-        // Sculpted ceramic cup
-        final Offset cupCenter = top.offset + Offset(0, -rx * 0.08);
-        final double cupR = (rx * 0.16).clamp(3.8, 12.0);
-        canvas.drawCircle(cupCenter, cupR, Paint()..color = CinemaColors.crispOffWhite);
-        canvas.drawCircle(
-          cupCenter,
-          cupR * 0.66,
-          Paint()..color = const Color(0xFF4B2E1E),
-        );
-        // Animated rising steam wisps
-        for (int s = 0; s < 2; s++) {
-          final double phase = (t + s * 0.5) % 1.0;
-          final double rise = phase * cupR * 3.4;
-          final double alpha = (math.sin(phase * math.pi) * 0.42).clamp(0.0, 0.42);
-          final double sway = math.sin(phase * math.pi * 2 + s) * cupR * 0.55;
-          canvas.drawCircle(
-            cupCenter + Offset(sway, -cupR - rise),
-            cupR * (0.45 + phase * 0.45),
-            Paint()..color = Color.fromARGB((alpha * 255).round(), 255, 245, 232),
-          );
-        }
       }),
     );
   }
@@ -1260,7 +1547,6 @@ class _Volumetric3DPainter extends CustomPainter {
           canvas.drawLine(a.offset, b.offset, edgePaint);
         }
 
-        // Extruded cinema camera body + matte box hood + glowing tally LED
         final double w = (0.30 * pCam.scale).clamp(15.0, 36.0);
         final double h = w * 0.68;
         final Rect bodyRect =
@@ -1274,30 +1560,8 @@ class _Volumetric3DPainter extends CustomPainter {
               colors: <Color>[Color(0xFFFFCF70), CinemaColors.cinemaAmber, Color(0xFFC47A0A)],
             ).createShader(bodyRect),
         );
-        // Matte-box lens hood collar
-        final Offset hoodCenter = pCam.offset + Offset(-w * 0.08, 0);
         canvas.drawCircle(
-          hoodCenter,
-          (h * 0.36).clamp(4.0, 10.5),
-          Paint()..color = const Color(0xFF1A1D24),
-        );
-        canvas.drawCircle(
-          hoodCenter,
-          (h * 0.24).clamp(2.8, 7.5),
-          Paint()
-            ..color = const Color(0xFF7CD4FF)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2,
-        );
-        // Tally red micro-LED with soft bloom
-        final Offset tally = pCam.offset + Offset(w * 0.30, -h * 0.22);
-        canvas.drawCircle(
-          tally,
-          (w * 0.18).clamp(3.2, 7.0),
-          Paint()..color = CinemaColors.tallyRed.withValues(alpha: 0.32),
-        );
-        canvas.drawCircle(
-          tally,
+          pCam.offset + Offset(w * 0.30, -h * 0.22),
           (w * 0.09).clamp(1.8, 4.0),
           Paint()..color = CinemaColors.tallyRed,
         );
@@ -1310,6 +1574,485 @@ class _Volumetric3DPainter extends CustomPainter {
     return oldDelegate.shot != shot ||
         oldDelegate.kinematics != kinematics ||
         oldDelegate.preset != preset ||
+        oldDelegate.isCameraGhost != isCameraGhost ||
+        oldDelegate.screenGlow != screenGlow;
+  }
+}
+
+// ── Faceless 3D Photo Pose Mannequin Painter (15 Articulated Rigs) ───────────
+
+class _Pose3DMannequinPainter extends CustomPainter {
+  _Pose3DMannequinPainter({
+    required this.preset,
+    required this.yawNotifier,
+    required this.showBackdrop,
+    required this.isCameraGhost,
+    this.screenGlow = false,
+  }) : super(repaint: yawNotifier);
+
+  final Pose3DPreset preset;
+  final ValueNotifier<double>? yawNotifier;
+  final bool showBackdrop;
+  final bool isCameraGhost;
+  final bool screenGlow;
+
+  _MannequinRig _solvePose(Pose3DPreset p, {_Vec3 offset = const _Vec3(0, 0, 0)}) {
+    const _Vec3 fwd = _Vec3(0, 0, 1);
+    const _Vec3 right = _Vec3(1, 0, 0);
+
+    _Vec3 v(double x, double y, double z) => offset + _Vec3(x, y, z);
+
+    return switch (p) {
+      Pose3DPreset.standingContrapposto => _MannequinRig(
+          pelvis: v(0.03, 0.90, 0),
+          waist: v(0.01, 1.12, 0),
+          chest: v(-0.01, 1.36, 0),
+          neck: v(-0.01, 1.50, 0),
+          head: v(-0.02, 1.69, 0.02),
+          lSh: v(-0.22, 1.37, 0),
+          rSh: v(0.20, 1.35, 0),
+          lEl: v(-0.28, 1.08, 0.04),
+          rEl: v(0.27, 1.06, -0.02),
+          lHn: v(-0.24, 0.80, 0.08),
+          rHn: v(0.25, 0.78, 0.02),
+          lHp: v(-0.08, 0.88, 0),
+          rHp: v(0.14, 0.86, 0),
+          lKn: v(-0.10, 0.46, 0.02),
+          rKn: v(0.18, 0.46, 0.14),
+          lFt: v(-0.10, 0.04, 0.0),
+          rFt: v(0.21, 0.04, 0.16),
+          fwd: fwd,
+          right: right,
+          headTilt: -0.06,
+        ),
+      Pose3DPreset.standingPockets => _MannequinRig(
+          pelvis: v(0, 0.90, 0),
+          waist: v(0, 1.12, 0),
+          chest: v(0, 1.36, 0),
+          neck: v(0, 1.50, 0),
+          head: v(0, 1.69, 0.02),
+          lSh: v(-0.22, 1.36, 0),
+          rSh: v(0.22, 1.36, 0),
+          lEl: v(-0.30, 1.12, -0.04),
+          rEl: v(0.30, 1.12, -0.04),
+          lHn: v(-0.14, 0.88, 0.06),
+          rHn: v(0.14, 0.88, 0.06),
+          lHp: v(-0.11, 0.88, 0),
+          rHp: v(0.11, 0.88, 0),
+          lKn: v(-0.13, 0.46, 0.02),
+          rKn: v(0.13, 0.46, 0.02),
+          lFt: v(-0.15, 0.04, 0.03),
+          rFt: v(0.15, 0.04, -0.02),
+          fwd: fwd,
+          right: right,
+        ),
+      Pose3DPreset.standingArmsCrossed => _MannequinRig(
+          pelvis: v(0, 0.90, 0),
+          waist: v(0, 1.12, 0),
+          chest: v(0, 1.36, 0),
+          neck: v(0, 1.50, 0),
+          head: v(0, 1.69, 0.03),
+          lSh: v(-0.22, 1.36, 0),
+          rSh: v(0.22, 1.36, 0),
+          lEl: v(-0.27, 1.11, 0.14),
+          rEl: v(0.27, 1.11, 0.14),
+          lHn: v(0.10, 1.16, 0.24),
+          rHn: v(-0.10, 1.13, 0.26),
+          lHp: v(-0.11, 0.88, 0),
+          rHp: v(0.11, 0.88, 0),
+          lKn: v(-0.14, 0.46, 0),
+          rKn: v(0.14, 0.46, 0),
+          lFt: v(-0.16, 0.04, 0.02),
+          rFt: v(0.16, 0.04, 0.02),
+          fwd: fwd,
+          right: right,
+        ),
+      Pose3DPreset.overShoulder => _MannequinRig(
+          pelvis: v(0, 0.90, 0),
+          waist: v(0, 1.12, 0),
+          chest: v(-0.02, 1.36, -0.02),
+          neck: v(0, 1.50, 0),
+          head: v(0.06, 1.68, 0.04),
+          lSh: v(-0.18, 1.36, -0.10),
+          rSh: v(0.18, 1.36, 0.10),
+          lEl: v(-0.24, 1.08, -0.08),
+          rEl: v(0.24, 1.10, 0.18),
+          lHn: v(-0.22, 0.82, -0.04),
+          rHn: v(0.16, 0.86, 0.20),
+          lHp: v(-0.10, 0.88, -0.04),
+          rHp: v(0.10, 0.88, 0.04),
+          lKn: v(-0.12, 0.46, -0.02),
+          rKn: v(0.12, 0.46, 0.06),
+          lFt: v(-0.14, 0.04, -0.04),
+          rFt: v(0.14, 0.04, 0.08),
+          fwd: fwd,
+          right: right,
+          headTilt: 0.12,
+        ),
+      Pose3DPreset.wallLean => _MannequinRig(
+          pelvis: v(0.06, 0.88, -0.12),
+          waist: v(0.02, 1.10, -0.10),
+          chest: v(-0.02, 1.34, -0.08),
+          neck: v(-0.02, 1.48, -0.06),
+          head: v(-0.01, 1.67, -0.02),
+          lSh: v(-0.22, 1.35, -0.08),
+          rSh: v(0.20, 1.34, -0.08),
+          lEl: v(-0.28, 1.08, -0.02),
+          rEl: v(0.28, 1.08, 0.0),
+          lHn: v(-0.14, 0.88, 0.0),
+          rHn: v(0.14, 0.88, 0.02),
+          lHp: v(-0.06, 0.86, -0.12),
+          rHp: v(0.16, 0.86, -0.10),
+          lKn: v(-0.08, 0.46, 0.02),
+          rKn: v(0.20, 0.50, 0.24),
+          lFt: v(-0.08, 0.04, 0.08),
+          rFt: v(0.16, 0.20, -0.06),
+          fwd: fwd,
+          right: right,
+          headTilt: 0.08,
+        ),
+      Pose3DPreset.walkingStride => _MannequinRig(
+          pelvis: v(0, 0.89, 0),
+          waist: v(0, 1.11, 0.03),
+          chest: v(0, 1.35, 0.06),
+          neck: v(0, 1.49, 0.07),
+          head: v(0, 1.68, 0.09),
+          lSh: v(-0.21, 1.35, 0.04),
+          rSh: v(0.21, 1.35, 0.08),
+          lEl: v(-0.26, 1.08, -0.18),
+          rEl: v(0.26, 1.08, 0.26),
+          lHn: v(-0.24, 0.84, -0.34),
+          rHn: v(0.22, 0.90, 0.44),
+          lHp: v(-0.11, 0.87, -0.02),
+          rHp: v(0.11, 0.87, 0.04),
+          lKn: v(-0.12, 0.48, -0.22),
+          rKn: v(0.12, 0.48, 0.30),
+          lFt: v(-0.12, 0.08, -0.44),
+          rFt: v(0.12, 0.04, 0.42),
+          fwd: fwd,
+          right: right,
+        ),
+      Pose3DPreset.seatedSteps => _MannequinRig(
+          pelvis: v(0, 0.56, -0.12),
+          waist: v(0, 0.78, -0.06),
+          chest: v(0, 1.00, 0.04),
+          neck: v(0, 1.14, 0.08),
+          head: v(0, 1.32, 0.14),
+          lSh: v(-0.22, 1.00, 0.04),
+          rSh: v(0.22, 1.00, 0.04),
+          lEl: v(-0.24, 0.74, 0.32),
+          rEl: v(0.24, 0.74, 0.32),
+          lHn: v(-0.08, 0.74, 0.48),
+          rHn: v(0.08, 0.74, 0.48),
+          lHp: v(-0.12, 0.54, -0.10),
+          rHp: v(0.12, 0.54, -0.10),
+          lKn: v(-0.18, 0.54, 0.34),
+          rKn: v(0.18, 0.54, 0.34),
+          lFt: v(-0.16, 0.04, 0.38),
+          rFt: v(0.16, 0.04, 0.46),
+          fwd: fwd,
+          right: right,
+        ),
+      Pose3DPreset.seatedChairCross => _MannequinRig(
+          pelvis: v(0, 0.60, -0.12),
+          waist: v(0, 0.82, -0.10),
+          chest: v(0, 1.06, -0.08),
+          neck: v(0, 1.20, -0.06),
+          head: v(0.02, 1.39, -0.02),
+          lSh: v(-0.21, 1.06, -0.08),
+          rSh: v(0.21, 1.06, -0.08),
+          lEl: v(-0.26, 0.80, 0.08),
+          rEl: v(0.28, 0.82, 0.06),
+          lHn: v(-0.10, 0.64, 0.24),
+          rHn: v(0.14, 0.66, 0.20),
+          lHp: v(-0.12, 0.58, -0.10),
+          rHp: v(0.12, 0.58, -0.10),
+          lKn: v(-0.10, 0.54, 0.36),
+          rKn: v(-0.02, 0.60, 0.38),
+          lFt: v(-0.12, 0.04, 0.36),
+          rFt: v(-0.20, 0.14, 0.48),
+          fwd: fwd,
+          right: right,
+          headTilt: -0.05,
+        ),
+      Pose3DPreset.cafeCup => _MannequinRig(
+          pelvis: v(0, 0.62, -0.10),
+          waist: v(0, 0.84, -0.06),
+          chest: v(0, 1.08, 0.0),
+          neck: v(0, 1.22, 0.02),
+          head: v(0.02, 1.40, 0.06),
+          lSh: v(-0.21, 1.08, 0.0),
+          rSh: v(0.21, 1.08, 0.0),
+          lEl: v(-0.26, 0.84, 0.22),
+          rEl: v(0.24, 0.94, 0.22),
+          lHn: v(-0.06, 0.80, 0.38),
+          rHn: v(0.08, 1.22, 0.28),
+          lHp: v(-0.12, 0.60, -0.08),
+          rHp: v(0.12, 0.60, -0.08),
+          lKn: v(-0.14, 0.54, 0.34),
+          rKn: v(0.14, 0.54, 0.34),
+          lFt: v(-0.14, 0.04, 0.36),
+          rFt: v(0.14, 0.04, 0.36),
+          fwd: fwd,
+          right: right,
+          cupPos: v(0.08, 1.28, 0.30),
+        ),
+      Pose3DPreset.selfieHighAngle => _MannequinRig(
+          pelvis: v(0.02, 0.90, 0),
+          waist: v(0.01, 1.12, 0),
+          chest: v(0, 1.36, 0.02),
+          neck: v(0, 1.50, 0.04),
+          head: v(-0.03, 1.68, 0.06),
+          lSh: v(-0.21, 1.35, 0),
+          rSh: v(0.21, 1.36, 0.04),
+          lEl: v(-0.26, 1.06, 0.06),
+          rEl: v(0.24, 1.56, 0.26),
+          lHn: v(-0.18, 0.86, 0.14),
+          rHn: v(0.08, 1.88, 0.50),
+          lHp: v(-0.10, 0.88, 0),
+          rHp: v(0.12, 0.88, 0),
+          lKn: v(-0.12, 0.46, 0.04),
+          rKn: v(0.14, 0.46, 0.08),
+          lFt: v(-0.14, 0.04, 0.0),
+          rFt: v(0.16, 0.04, 0.08),
+          fwd: fwd,
+          right: right,
+          headTilt: -0.10,
+          phonePos: v(0.06, 1.92, 0.54),
+        ),
+      Pose3DPreset.mirrorSelfie => _MannequinRig(
+          pelvis: v(-0.04, 0.90, 0),
+          waist: v(-0.02, 1.12, 0),
+          chest: v(0.0, 1.36, 0),
+          neck: v(0.0, 1.50, 0),
+          head: v(0.02, 1.69, 0.02),
+          lSh: v(-0.22, 1.36, 0),
+          rSh: v(0.22, 1.36, 0),
+          lEl: v(-0.28, 1.08, 0.04),
+          rEl: v(0.26, 1.18, 0.22),
+          lHn: v(-0.16, 0.88, 0.06),
+          rHn: v(0.08, 1.38, 0.34),
+          lHp: v(-0.12, 0.88, 0),
+          rHp: v(0.10, 0.88, 0),
+          lKn: v(-0.14, 0.46, 0.04),
+          rKn: v(0.12, 0.46, 0.12),
+          lFt: v(-0.14, 0.04, 0.02),
+          rFt: v(0.16, 0.04, 0.12),
+          fwd: fwd,
+          right: right,
+          headTilt: 0.07,
+          phonePos: v(0.07, 1.44, 0.38),
+        ),
+      Pose3DPreset.graduationProud => _MannequinRig(
+          pelvis: v(0, 0.90, 0),
+          waist: v(0, 1.12, 0),
+          chest: v(0, 1.37, 0),
+          neck: v(0, 1.51, 0),
+          head: v(0, 1.70, 0.02),
+          lSh: v(-0.22, 1.37, 0),
+          rSh: v(0.22, 1.37, 0),
+          lEl: v(-0.28, 1.10, 0.06),
+          rEl: v(0.28, 1.12, 0.18),
+          lHn: v(-0.16, 0.92, 0.12),
+          rHn: v(0.14, 1.06, 0.28),
+          lHp: v(-0.11, 0.88, 0),
+          rHp: v(0.11, 0.88, 0),
+          lKn: v(-0.12, 0.46, 0.02),
+          rKn: v(0.13, 0.46, 0.06),
+          lFt: v(-0.12, 0.04, 0.0),
+          rFt: v(0.15, 0.04, 0.08),
+          fwd: fwd,
+          right: right,
+          hasGradCap: true,
+          diplomaInRight: true,
+        ),
+      Pose3DPreset.graduationToss => _MannequinRig(
+          pelvis: v(0, 0.90, 0),
+          waist: v(0, 1.12, 0),
+          chest: v(0, 1.37, 0),
+          neck: v(0, 1.51, 0),
+          head: v(0, 1.70, -0.02),
+          lSh: v(-0.22, 1.37, 0),
+          rSh: v(0.22, 1.39, 0),
+          lEl: v(-0.34, 1.58, 0.06),
+          rEl: v(0.34, 1.66, 0.06),
+          lHn: v(-0.38, 1.92, 0.12),
+          rHn: v(0.34, 2.02, 0.14),
+          lHp: v(-0.11, 0.88, 0),
+          rHp: v(0.11, 0.88, 0),
+          lKn: v(-0.15, 0.46, 0.04),
+          rKn: v(0.15, 0.46, 0.04),
+          lFt: v(-0.18, 0.04, 0.02),
+          rFt: v(0.18, 0.04, 0.02),
+          fwd: fwd,
+          right: right,
+          floatingCapPos: v(0.14, 2.28, 0.18),
+        ),
+      Pose3DPreset.coupleEmbrace => _MannequinRig(
+          pelvis: v(-0.22, 0.90, 0),
+          waist: v(-0.20, 1.12, 0),
+          chest: v(-0.16, 1.36, 0),
+          neck: v(-0.14, 1.50, 0),
+          head: v(-0.10, 1.68, 0.02),
+          lSh: v(-0.36, 1.36, -0.04),
+          rSh: v(0.02, 1.36, 0.04),
+          lEl: v(-0.34, 1.10, 0.16),
+          rEl: v(0.18, 1.16, 0.16),
+          lHn: v(-0.10, 1.06, 0.24),
+          rHn: v(0.28, 1.24, 0.18),
+          lHp: v(-0.32, 0.88, 0),
+          rHp: v(-0.12, 0.88, 0),
+          lKn: v(-0.32, 0.46, 0.02),
+          rKn: v(-0.12, 0.46, 0.04),
+          lFt: v(-0.32, 0.04, 0.0),
+          rFt: v(-0.12, 0.04, 0.04),
+          fwd: fwd,
+          right: right,
+          headTilt: 0.10,
+        ),
+      Pose3DPreset.carLean => _MannequinRig(
+          pelvis: v(-0.04, 0.86, 0),
+          waist: v(-0.01, 1.08, 0),
+          chest: v(0.02, 1.32, 0),
+          neck: v(0.02, 1.46, 0),
+          head: v(0.02, 1.65, 0.04),
+          lSh: v(-0.19, 1.33, 0),
+          rSh: v(0.22, 1.31, 0),
+          lEl: v(-0.28, 1.08, 0.04),
+          rEl: v(0.28, 1.06, 0.04),
+          lHn: v(-0.14, 0.88, 0.08),
+          rHn: v(0.16, 0.88, 0.08),
+          lHp: v(-0.14, 0.84, 0),
+          rHp: v(0.08, 0.84, 0),
+          lKn: v(-0.14, 0.46, 0.06),
+          rKn: v(0.04, 0.48, 0.20),
+          lFt: v(-0.14, 0.04, 0.04),
+          rFt: v(-0.08, 0.04, 0.22),
+          fwd: fwd,
+          right: right,
+        ),
+    };
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+
+    if (showBackdrop) {
+      _drawStudioCyclorama(canvas, size);
+    }
+
+    final double yaw = yawNotifier?.value ?? (isCameraGhost ? 0.0 : 0.24);
+    final double pitch = isCameraGhost ? 0.06 : 0.14;
+    final double dist = isCameraGhost ? 3.55 : 3.25;
+    final _Vec3 target = _Vec3(
+      0,
+      preset == Pose3DPreset.seatedSteps || preset == Pose3DPreset.seatedChairCross
+          ? 0.72
+          : preset == Pose3DPreset.graduationToss
+              ? 1.10
+              : 0.96,
+      0,
+    );
+
+    final _Vec3 origin = _Vec3(
+      target.x + dist * math.cos(pitch) * math.sin(yaw),
+      target.y + dist * math.sin(pitch),
+      target.z + dist * math.cos(pitch) * math.cos(yaw),
+    );
+    final _Vec3 fwd = (target - origin).normalized();
+    final _Vec3 right = const _Vec3(0, 1, 0).cross(fwd).normalized();
+    final _Vec3 up = fwd.cross(right).normalized();
+
+    final double focal = math.min(size.width, size.height) *
+        (isCameraGhost ? 1.18 : 1.05);
+    final _ViewCamera view = _ViewCamera(
+      origin: origin,
+      right: right,
+      up: up,
+      forward: fwd,
+      focal: focal,
+      screenCenter: Offset(size.width * 0.5, size.height * (isCameraGhost ? 0.52 : 0.50)),
+    );
+
+    if (showBackdrop) {
+      _drawSoftGroundShadow(canvas, view, const _Vec3(0, 0, 0), 0.52, 0.72);
+    }
+
+    final List<_DrawItem> queue = <_DrawItem>[];
+    _enqueueFacelessMannequin(
+      queue,
+      view,
+      _solvePose(preset),
+      isOperator: false,
+      isCameraGhost: isCameraGhost,
+      screenGlow: screenGlow,
+    );
+
+    // Second partner mannequin for Couples pose
+    if (preset == Pose3DPreset.coupleEmbrace) {
+      _enqueueFacelessMannequin(
+        queue,
+        view,
+        _MannequinRig(
+          pelvis: const _Vec3(0.24, 0.90, 0.04),
+          waist: const _Vec3(0.21, 1.12, 0.04),
+          chest: const _Vec3(0.17, 1.36, 0.04),
+          neck: const _Vec3(0.15, 1.50, 0.04),
+          head: const _Vec3(0.10, 1.67, 0.06),
+          lSh: const _Vec3(0.0, 1.36, 0.02),
+          rSh: const _Vec3(0.36, 1.36, 0.06),
+          lEl: const _Vec3(-0.14, 1.18, 0.14),
+          rEl: const _Vec3(0.36, 1.10, 0.16),
+          lHn: const _Vec3(-0.20, 1.28, 0.16),
+          rHn: const _Vec3(0.14, 1.04, 0.22),
+          lHp: const _Vec3(0.14, 0.88, 0.04),
+          rHp: const _Vec3(0.34, 0.88, 0.04),
+          lKn: const _Vec3(0.14, 0.46, 0.06),
+          rKn: const _Vec3(0.34, 0.46, 0.02),
+          lFt: const _Vec3(0.14, 0.04, 0.06),
+          rFt: const _Vec3(0.34, 0.04, 0.02),
+          fwd: const _Vec3(0, 0, 1),
+          right: const _Vec3(1, 0, 0),
+          headTilt: -0.10,
+        ),
+        isOperator: false,
+        isCameraGhost: isCameraGhost,
+        screenGlow: screenGlow,
+        tintWarm: true,
+      );
+    }
+
+    // Minimal studio stool/step block for seated poses
+    if (preset == Pose3DPreset.seatedSteps || preset == Pose3DPreset.seatedChairCross) {
+      final _Projected seat = view.project(const _Vec3(0, 0.50, -0.14));
+      final double sw = (0.36 * seat.scale).clamp(16.0, 72.0);
+      queue.add(
+        _DrawItem(seat.depth + 0.2, (canvas) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: seat.offset, width: sw * 2, height: sw * 0.45),
+              const Radius.circular(6),
+            ),
+            Paint()
+              ..color = isCameraGhost
+                  ? const Color(0x33FFFFFF)
+                  : const Color(0xFF282C36),
+          );
+        }),
+      );
+    }
+
+    queue.sort((a, b) => b.depth.compareTo(a.depth));
+    for (final _DrawItem item in queue) {
+      item.paintFn(canvas);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Pose3DMannequinPainter oldDelegate) {
+    return oldDelegate.preset != preset ||
+        oldDelegate.showBackdrop != showBackdrop ||
         oldDelegate.isCameraGhost != isCameraGhost ||
         oldDelegate.screenGlow != screenGlow;
   }

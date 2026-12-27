@@ -11,7 +11,6 @@ import '../../core/services/media_vault_service.dart';
 import '../../core/theme/theme.dart';
 import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
-import '../../shared/widgets/animated_footage_preview.dart';
 import '../../shared/widgets/character_3d_stage.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
 import 'controllers/camera_session_controller.dart';
@@ -22,17 +21,28 @@ import 'widgets/horizon_leveler_overlay.dart';
 import 'widgets/morphing_shutter_button.dart';
 import 'widgets/top_pacing_rail_overlay.dart';
 
-/// Camera capture mode: **Video** (with blurred 3D motion ghost) or **Pose**
-/// (with blurred real-photo reference overlay).
+/// Camera capture mode: **Video** (with blurred faceless 3D motion ghost) or
+/// **Pose** (with full-screen blurred photo reference and/or 3D pose model).
 enum CameraCaptureMode { video, pose }
 
+/// Pose overlay display style in Pose mode.
+enum PoseOverlayStyle {
+  photo('Photo'),
+  model3d('3D Model'),
+  both('Both');
+
+  const PoseOverlayStyle(this.label);
+  final String label;
+}
+
 /// Redesigned **Unified Pro Camera Viewfinder**.
-/// - **Video Mode:** Live camera feed + softly **blurred 3D moving character
+/// - **Video Mode:** Live camera feed + softly **blurred faceless 3D character
 ///   ghost** + glowing level dash + 3-2-1 countdown + top pacing rail + saves
 ///   recorded clips directly to phone's **`CINEGUIDE`** album/folder.
-/// - **Pose Mode:** Live camera feed + softly **blurred reference pose photo**
-///   (with live opacity & blur sliders) + swipeable pose carousel + shutter flash
-///   + saves captured photos directly to phone's **`CINEGUIDE`** album/folder.
+/// - **Pose Mode:** Live camera feed + **edge-to-edge transparent pose photo
+///   and/or faceless 3D pose model** (0–100% ghost opacity, 0–30 blur, zero
+///   circular cutout) + swipeable pose carousel + saves photos directly to
+///   phone's **`CINEGUIDE`** album/folder.
 class CameraHudScreen extends ConsumerStatefulWidget {
   const CameraHudScreen({
     super.key,
@@ -40,6 +50,7 @@ class CameraHudScreen extends ConsumerStatefulWidget {
     this.templateId,
     this.initialMode = CameraCaptureMode.video,
     this.initialPoseId,
+    this.initialPoseOverlayStyle = PoseOverlayStyle.photo,
     this.enableHardwareSensors = true,
     this.enableHardwareCamera = true,
   });
@@ -48,6 +59,7 @@ class CameraHudScreen extends ConsumerStatefulWidget {
   final String? templateId;
   final CameraCaptureMode initialMode;
   final String? initialPoseId;
+  final PoseOverlayStyle initialPoseOverlayStyle;
   final bool enableHardwareSensors;
   final bool enableHardwareCamera;
 
@@ -73,7 +85,7 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
   double _ghostOpacity = 0.48;
   double _ghostBlur = 12.0;
   bool _ghostScreenGlow = true;
-  bool _useFootageGhost = false;
+  late PoseOverlayStyle _poseOverlayStyle;
 
   late final CameraSessionController _cameraController;
   late final HorizonSensorController _horizonController;
@@ -90,6 +102,7 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
     WidgetsBinding.instance.addObserver(this);
 
     _mode = widget.initialMode;
+    _poseOverlayStyle = widget.initialPoseOverlayStyle;
     _template = widget.templateId != null
         ? CinemaLibrary.templateById(widget.templateId!)
         : null;
@@ -387,9 +400,6 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
     final SavedMediaItem? latestSaved =
         vaultItems.isNotEmpty ? vaultItems.first : null;
     final bool isRecording = _phase == TakePhase.recording;
-    final String fallbackScene = _mode == CameraCaptureMode.pose
-        ? _activePose.imageAsset
-        : CinemaLibrary.coverAssetForShot(_activeShot);
 
     return Scaffold(
       backgroundColor: CinemaColors.letterboxBlack,
@@ -417,87 +427,82 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                   );
                 }
 
-                // Photorealistic animated cinema scene fallback (never bare lines!)
-                return Opacity(
-                  opacity: 0.78,
-                  child: AnimatedFootagePreview(
-                    imageAsset: fallbackScene,
-                    movementType: _mode == CameraCaptureMode.pose
-                        ? MovementType.handheldStaticBreath
-                        : _activeShot.movementType,
+                // Clean static dark matte cinema viewfinder fallback (zero moving video/photo hack)
+                return const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(0, -0.15),
+                      radius: 1.1,
+                      colors: <Color>[
+                        Color(0xFF1A1D26),
+                        Color(0xFF0E1015),
+                        Color(0xFF060608),
+                      ],
+                    ),
                   ),
+                  child: SizedBox.expand(),
                 );
               },
             ),
           ),
 
-          // 2. Active Mode Blurred Ghost Overlay
+          // 2. Active Mode Transparent Full-Screen Ghost Overlay (NO circular vignette cutout!)
           if (_mode == CameraCaptureMode.video)
-            _useFootageGhost
-                ? (_ghostOpacity > 0.01
-                    ? IgnorePointer(
-                        child: Opacity(
-                          opacity: _ghostOpacity.clamp(0.0, 0.9),
-                          child: ImageFiltered(
+            Blurred3DCameraGhostOverlay(
+              shot: _activeShot,
+              animation: isRecording ? _takeController : _guideController,
+              opacity: _ghostOpacity,
+              blurSigma: _ghostBlur,
+              screenGlow: _ghostScreenGlow,
+            )
+          else if (_ghostOpacity > 0.01) ...[
+            if (_poseOverlayStyle == PoseOverlayStyle.photo ||
+                _poseOverlayStyle == PoseOverlayStyle.both)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: _ghostOpacity.clamp(0.0, 1.0),
+                    child: _ghostBlur > 0.1
+                        ? ImageFiltered(
                             imageFilter: ImageFilter.blur(
                               sigmaX: _ghostBlur.clamp(0.0, 32.0),
                               sigmaY: _ghostBlur.clamp(0.0, 32.0),
-                              tileMode: TileMode.mirror,
+                              tileMode: TileMode.clamp,
                             ),
-                            child: AnimatedFootagePreview(
-                              imageAsset:
-                                  CinemaLibrary.coverAssetForShot(_activeShot),
-                              movementType: _activeShot.movementType,
-                              externalAnimation: isRecording
-                                  ? _takeController
-                                  : _guideController,
+                            child: Image.asset(
+                              _activePose.imageAsset,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
                             ),
+                          )
+                        : Image.asset(
+                            _activePose.imageAsset,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
-                        ),
-                      )
-                    : const SizedBox.shrink())
-                : Blurred3DCameraGhostOverlay(
-                    shot: _activeShot,
-                    animation: isRecording ? _takeController : _guideController,
-                    opacity: _ghostOpacity,
-                    blurSigma: _ghostBlur,
-                    screenGlow: _ghostScreenGlow,
-                  )
-          else if (_ghostOpacity > 0.01)
-            IgnorePointer(
-              child: Opacity(
-                opacity: _ghostOpacity.clamp(0.0, 0.90),
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) => const RadialGradient(
-                    center: Alignment.center,
-                    radius: 0.72,
-                    colors: <Color>[
-                      Color(0xFFFFFFFF),
-                      Color(0xF0FFFFFF),
-                      Color(0x00FFFFFF),
-                    ],
-                    stops: <double>[0.0, 0.64, 1.0],
-                  ).createShader(bounds),
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(
-                      sigmaX: _ghostBlur.clamp(0.0, 32.0),
-                      sigmaY: _ghostBlur.clamp(0.0, 32.0),
-                      tileMode: TileMode.mirror,
-                    ),
-                    child: Image.asset(
-                      _activePose.imageAsset,
-                      fit: BoxFit.cover,
-                      color: _ghostScreenGlow ? const Color(0xFFFFFFFF) : null,
-                      colorBlendMode: _ghostScreenGlow
-                          ? BlendMode.modulate
-                          : BlendMode.srcOver,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
                   ),
                 ),
               ),
-            ),
+            if (_poseOverlayStyle == PoseOverlayStyle.model3d ||
+                _poseOverlayStyle == PoseOverlayStyle.both)
+              Positioned.fill(
+                child: Pose3DCameraGhostOverlay(
+                  pose: _activePose,
+                  opacity: _poseOverlayStyle == PoseOverlayStyle.both
+                      ? (_ghostOpacity * 0.92).clamp(0.0, 1.0)
+                      : _ghostOpacity,
+                  blurSigma: _poseOverlayStyle == PoseOverlayStyle.both
+                      ? (_ghostBlur * 0.35)
+                      : _ghostBlur,
+                  screenGlow: _ghostScreenGlow,
+                ),
+              ),
+          ],
 
           // 3. Soft Cinema Gate Mask (only pure black bars, no grid clutter)
           CompositionFrameOverlay(
@@ -759,14 +764,16 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                             children: [
                               _SliderRow(
                                 label: 'Ghost',
+                                valueText: '${(_ghostOpacity * 100).round()}%',
                                 value: _ghostOpacity,
                                 min: 0.0,
-                                max: 0.85,
+                                max: 1.0,
                                 onChanged: (v) =>
                                     setState(() => _ghostOpacity = v),
                               ),
                               _SliderRow(
                                 label: 'Blur',
+                                valueText: '${_ghostBlur.round()}',
                                 value: _ghostBlur,
                                 min: 0.0,
                                 max: 30.0,
@@ -774,48 +781,32 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                                     setState(() => _ghostBlur = v),
                               ),
                               const SizedBox(height: 6),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    for (final ({String label, double sigma}) p
-                                        in const [
-                                      (label: 'Light', sigma: 6.0),
-                                      (label: 'Soft', sigma: 12.0),
-                                      (label: 'Dreamy', sigma: 20.0),
-                                      (label: 'Mist', sigma: 28.0),
-                                    ]) ...[
-                                      _MiniCamPill(
-                                        label: p.label,
-                                        active: (_ghostBlur - p.sigma).abs() < 2.2,
-                                        onTap: () {
-                                          CinemaHaptics.tick();
-                                          setState(() => _ghostBlur = p.sigma);
-                                        },
-                                      ),
-                                      const SizedBox(width: 6),
-                                    ],
-                                  ],
-                                ),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  for (final ({String label, double sigma}) p
+                                      in const [
+                                    (label: 'Clear', sigma: 0.0),
+                                    (label: 'Light', sigma: 6.0),
+                                    (label: 'Soft', sigma: 12.0),
+                                    (label: 'Dreamy', sigma: 20.0),
+                                    (label: 'Mist', sigma: 28.0),
+                                  ])
+                                    _MiniCamPill(
+                                      label: p.label,
+                                      active: (_ghostBlur - p.sigma).abs() < 2.2,
+                                      onTap: () {
+                                        CinemaHaptics.tick();
+                                        setState(() => _ghostBlur = p.sigma);
+                                      },
+                                    ),
+                                ],
                               ),
                               const SizedBox(height: 8),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  if (_mode == CameraCaptureMode.video) ...[
-                                    _MiniCamPill(
-                                      label: _useFootageGhost
-                                          ? 'Guide: Footage'
-                                          : 'Guide: 3D',
-                                      active: !_useFootageGhost,
-                                      onTap: () {
-                                        CinemaHaptics.tick();
-                                        setState(() => _useFootageGhost =
-                                            !_useFootageGhost);
-                                      },
-                                    ),
-                                    const SizedBox(width: 8),
-                                  ],
                                   _MiniCamPill(
                                     label: _ghostScreenGlow
                                         ? 'Blend: Glow'
@@ -843,32 +834,92 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                           onClose: () => setState(() => _showMoodDial = false),
                         ),
 
-                      // Pose cue pill + carousel (in Pose Mode)
+                      // Pose cue pill + Photo/3D/Both toggle + carousel (in Pose Mode)
                       if (_mode == CameraCaptureMode.pose) ...[
-                        Center(
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xA608080A),
-                              borderRadius: CinemaSpacing.radiusPill,
-                              border: Border.all(
-                                color: CinemaColors.glassBorder,
-                                width: 0.75,
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 11,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xA608080A),
+                                    borderRadius: CinemaSpacing.radiusPill,
+                                    border: Border.all(
+                                      color: CinemaColors.glassBorder,
+                                      width: 0.75,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${_activePose.title} · ${_activePose.cueHint}',
+                                    style: CinemaTypography.bodyPrimary.copyWith(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              '${_activePose.title} · ${_activePose.cueHint}',
-                              style: CinemaTypography.bodyPrimary.copyWith(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.all(2.5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xA608080A),
+                                  borderRadius: CinemaSpacing.radiusPill,
+                                  border: Border.all(
+                                    color: CinemaColors.glassBorder,
+                                    width: 0.75,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: PoseOverlayStyle.values.map((s) {
+                                    final bool selected =
+                                        _poseOverlayStyle == s;
+                                    final String shortLabel = switch (s) {
+                                      PoseOverlayStyle.photo => 'Photo',
+                                      PoseOverlayStyle.model3d => '3D',
+                                      PoseOverlayStyle.both => 'Both',
+                                    };
+                                    return GestureDetector(
+                                      onTap: () {
+                                        CinemaHaptics.tick();
+                                        setState(() => _poseOverlayStyle = s);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: selected
+                                              ? CinemaColors.cinemaAmber
+                                              : const Color(0x00000000),
+                                          borderRadius:
+                                              CinemaSpacing.radiusPill,
+                                        ),
+                                        child: Text(
+                                          shortLabel,
+                                          style: CinemaTypography.bodyPrimary
+                                              .copyWith(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: selected
+                                                ? CinemaColors.oledBlack
+                                                : CinemaColors.crispOffWhite,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(growable: false),
+                                ),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            ],
                           ),
                         ),
                         SizedBox(
@@ -1186,6 +1237,7 @@ class _MiniCamPill extends StatelessWidget {
 class _SliderRow extends StatelessWidget {
   const _SliderRow({
     required this.label,
+    required this.valueText,
     required this.value,
     required this.min,
     required this.max,
@@ -1193,6 +1245,7 @@ class _SliderRow extends StatelessWidget {
   });
 
   final String label;
+  final String valueText;
   final double value;
   final double min;
   final double max;
@@ -1227,6 +1280,14 @@ class _SliderRow extends StatelessWidget {
               value: value.clamp(min, max),
               onChanged: onChanged,
             ),
+          ),
+        ),
+        SizedBox(
+          width: 36,
+          child: Text(
+            valueText,
+            textAlign: TextAlign.right,
+            style: CinemaTypography.monoTimecode.copyWith(fontSize: 11),
           ),
         ),
       ],

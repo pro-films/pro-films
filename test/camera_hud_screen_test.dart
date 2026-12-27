@@ -107,15 +107,33 @@ void main() {
       addTearDown(container.dispose);
       await pumpFrames(tester, ms: 220);
 
-      // Open Ghost opacity + blur controls + blur presets + blend/guide toggles
+      // Ensure no circular vignette ShaderMask wraps the full-screen pose ghost
+      expect(find.byType(ShaderMask), findsNothing);
+      expect(find.text('Photo'), findsOneWidget);
+      expect(find.text('3D'), findsOneWidget);
+      expect(find.text('Both'), findsOneWidget);
+
+      // Switch to 3D Pose Model and Both overlay styles
+      await tester.tap(find.text('3D'));
+      await pumpFrames(tester, ms: 120);
+      await tester.tap(find.text('Both'));
+      await pumpFrames(tester, ms: 120);
+
+      // Open Ghost opacity + blur controls + Clear/Dreamy/Mist presets
       await tester.tap(find.bySemanticsLabel('Ghost controls'));
       await pumpFrames(tester, ms: 180);
       expect(find.text('Ghost'), findsOneWidget);
+      expect(find.text('48%'), findsOneWidget);
       expect(find.text('Blur'), findsOneWidget);
+      expect(find.text('Clear'), findsOneWidget);
       expect(find.text('Soft'), findsOneWidget);
       expect(find.text('Dreamy'), findsOneWidget);
       expect(find.text('Mist'), findsOneWidget);
+      expect(find.text('Guide: Footage'), findsNothing);
       expect(find.text('Blend: Glow'), findsOneWidget);
+      await tester.tap(find.text('Clear'));
+      await pumpFrames(tester, ms: 100);
+      expect(find.text('0'), findsOneWidget);
       await tester.tap(find.text('Dreamy'));
       await pumpFrames(tester, ms: 100);
       await tester.tap(find.text('Mist'));

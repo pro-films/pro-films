@@ -132,7 +132,7 @@ void main() {
       expect(random.id, isNot('gcr_01'));
     });
 
-    test('every template has a unique HD MP4 URL and all 36 photo poses are valid', () {
+    test('every template has a unique HD MP4 URL and all 60 photo poses are valid', () {
       final seenVideoUrls = <String>{};
       for (final template in CinemaLibrary.templates) {
         expect(template.coverAsset, startsWith('assets/images/scenes/'));
@@ -149,7 +149,7 @@ void main() {
         );
       }
 
-      expect(CinemaLibrary.poses.length, 36);
+      expect(CinemaLibrary.poses.length, 60);
       final seenPoseIds = <String>{};
       for (final pose in CinemaLibrary.poses) {
         expect(seenPoseIds.add(pose.id), isTrue);
@@ -158,11 +158,12 @@ void main() {
         expect(pose.cueHint, isNotEmpty);
       }
 
+      expect(PoseCategory.values.length, 12);
       for (final category in PoseCategory.values) {
         expect(
           CinemaLibrary.posesByCategory(category).length,
-          greaterThanOrEqualTo(2),
-          reason: '${category.label} must have >= 2 poses',
+          greaterThanOrEqualTo(3),
+          reason: '${category.label} must have >= 3 poses',
         );
       }
     });

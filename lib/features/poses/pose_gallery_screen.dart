@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/theme.dart';
 import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
+import '../../shared/widgets/character_3d_stage.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
 
 /// Visual **Photo Pose Studio** — browse curated real-photo poses and tap any
@@ -20,6 +21,7 @@ class PoseGalleryScreen extends ConsumerStatefulWidget {
 
 class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
   bool _showSearch = false;
+  bool _show3DModels = false;
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
 
@@ -31,7 +33,8 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
 
   void _openPoseCamera(BuildContext context, PhotoPose pose) {
     CinemaHaptics.actionCue();
-    context.push('/camera/pose/${pose.id}');
+    final String styleQuery = _show3DModels ? '?style=3d' : '';
+    context.push('/camera/pose/${pose.id}$styleQuery');
   }
 
   @override
@@ -98,10 +101,7 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
+                    padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       color: CinemaColors.surfaceElevated,
                       borderRadius: CinemaSpacing.radiusPill,
@@ -113,20 +113,86 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          LucideIcons.scanFace,
-                          size: 13,
-                          color: CinemaColors.cinemaAmber,
+                        GestureDetector(
+                          onTap: () {
+                            CinemaHaptics.tick();
+                            setState(() => _show3DModels = false);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: !_show3DModels
+                                  ? CinemaColors.crispOffWhite
+                                  : const Color(0x00000000),
+                              borderRadius: CinemaSpacing.radiusPill,
+                            ),
+                            child: Text(
+                              'Photos',
+                              style: CinemaTypography.bodyPrimary.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: !_show3DModels
+                                    ? CinemaColors.oledBlack
+                                    : CinemaColors.mutedTitanium,
+                              ),
+                            ),
+                          ),
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          '${poses.length} poses · Ghost',
-                          style: CinemaTypography.bodySecondary.copyWith(
-                            fontSize: 11.5,
-                            color: CinemaColors.crispOffWhite,
+                        GestureDetector(
+                          onTap: () {
+                            CinemaHaptics.tick();
+                            setState(() => _show3DModels = true);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _show3DModels
+                                  ? CinemaColors.cinemaAmber
+                                  : const Color(0x00000000),
+                              borderRadius: CinemaSpacing.radiusPill,
+                            ),
+                            child: Text(
+                              '3D',
+                              style: CinemaTypography.bodyPrimary.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: _show3DModels
+                                    ? CinemaColors.oledBlack
+                                    : CinemaColors.mutedTitanium,
+                              ),
+                            ),
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: CinemaColors.surfaceElevated,
+                      borderRadius: CinemaSpacing.radiusPill,
+                      border: Border.all(
+                        color: CinemaColors.glassBorder,
+                        width: 0.75,
+                      ),
+                    ),
+                    child: Text(
+                      '${poses.length}',
+                      style: CinemaTypography.bodySecondary.copyWith(
+                        fontSize: 11.5,
+                        color: CinemaColors.crispOffWhite,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -235,6 +301,7 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
                   final PhotoPose pose = poses[index];
                   return _PoseCard(
                     pose: pose,
+                    show3DModel: _show3DModels,
                     onTap: () => _openPoseCamera(context, pose),
                   );
                 },
@@ -305,10 +372,12 @@ class _PosePill extends StatelessWidget {
 class _PoseCard extends StatelessWidget {
   const _PoseCard({
     required this.pose,
+    required this.show3DModel,
     required this.onTap,
   });
 
   final PhotoPose pose;
+  final bool show3DModel;
   final VoidCallback onTap;
 
   @override
@@ -329,13 +398,16 @@ class _PoseCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              pose.imageAsset,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const ColoredBox(
-                color: CinemaColors.surfaceElevated,
+            if (show3DModel)
+              Pose3DCardPreview(pose: pose)
+            else
+              Image.asset(
+                pose.imageAsset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const ColoredBox(
+                  color: CinemaColors.surfaceElevated,
+                ),
               ),
-            ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

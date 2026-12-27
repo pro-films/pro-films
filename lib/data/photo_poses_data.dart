@@ -1,8 +1,9 @@
 import '../core/models/photo_pose.dart';
+import 'photo_poses_expansion.dart';
 
-/// Thirty-six curated editorial photo poses with bundled high-contrast
-/// photography for the live blurred-pose camera overlay.
-const List<PhotoPose> kPhotoPoses = <PhotoPose>[
+/// Base thirty-six curated editorial photo poses with bundled photography and
+/// matched faceless anatomical 3D mannequin rigs.
+const List<PhotoPose> kBasePhotoPoses = <PhotoPose>[
   PhotoPose(
     id: 'pose_over_shoulder',
     title: 'Over Shoulder',
@@ -11,6 +12,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Chin past shoulder, soft gaze',
     focalHint: '2x Portrait',
     lightingHint: 'Soft side light',
+    pose3d: Pose3DPreset.overShoulder,
   ),
   PhotoPose(
     id: 'pose_window_sip',
@@ -20,6 +22,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Cup near chin, look to glass',
     focalHint: '2x Portrait',
     lightingHint: 'Window light',
+    pose3d: Pose3DPreset.cafeCup,
   ),
   PhotoPose(
     id: 'pose_wall_lean',
@@ -29,15 +32,17 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'One shoulder in, knee bent',
     focalHint: '1x Main',
     lightingHint: 'Open shade',
+    pose3d: Pose3DPreset.wallLean,
   ),
   PhotoPose(
     id: 'pose_low_stride',
     title: 'Low Stride',
-    category: PoseCategory.street,
+    category: PoseCategory.walking,
     imageAsset: 'assets/images/poses/pose_low_stride.jpg',
     cueHint: 'Mid-step diagonal, eyes away',
     focalHint: '0.5x Wide',
     lightingHint: 'Golden hour',
+    pose3d: Pose3DPreset.walkingStride,
   ),
   PhotoPose(
     id: 'pose_couple_forehead',
@@ -47,6 +52,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Close foreheads, eyes closed',
     focalHint: '2x Portrait',
     lightingHint: 'Rim backlight',
+    pose3d: Pose3DPreset.coupleEmbrace,
   ),
   PhotoPose(
     id: 'pose_couple_walk',
@@ -56,6 +62,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Hands linked, glance back',
     focalHint: '1x Main',
     lightingHint: 'Blue hour',
+    pose3d: Pose3DPreset.coupleEmbrace,
   ),
   PhotoPose(
     id: 'pose_car_fender',
@@ -65,6 +72,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Lean hip lightly, arms relaxed',
     focalHint: '1x Main',
     lightingHint: 'Twilight sky',
+    pose3d: Pose3DPreset.carLean,
   ),
   PhotoPose(
     id: 'pose_neon_profile',
@@ -74,6 +82,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Side profile, touch collar',
     focalHint: '2x Portrait',
     lightingHint: 'Neon rim',
+    pose3d: Pose3DPreset.overShoulder,
   ),
   PhotoPose(
     id: 'pose_hands_hair',
@@ -83,6 +92,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Brush hair back, tilt chin',
     focalHint: '2x Portrait',
     lightingHint: 'Warm key light',
+    pose3d: Pose3DPreset.standingContrapposto,
   ),
   PhotoPose(
     id: 'pose_staircase_sit',
@@ -92,6 +102,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Elbows on knees, lean forward',
     focalHint: '1x Main',
     lightingHint: 'Overcast soft',
+    pose3d: Pose3DPreset.seatedSteps,
   ),
   PhotoPose(
     id: 'pose_backlit_silhouette',
@@ -101,6 +112,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Face the glow, profile clean',
     focalHint: '2x Portrait',
     lightingHint: 'Hard backlight',
+    pose3d: Pose3DPreset.overShoulder,
   ),
   PhotoPose(
     id: 'pose_sunglasses',
@@ -110,6 +122,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Two fingers on frame edge',
     focalHint: '1x Main',
     lightingHint: 'Hard sunlight',
+    pose3d: Pose3DPreset.standingContrapposto,
   ),
   PhotoPose(
     id: 'pose_cafe_crossed',
@@ -119,6 +132,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Relaxed seat, look off-frame',
     focalHint: '1x Main',
     lightingHint: 'Morning window',
+    pose3d: Pose3DPreset.seatedChairCross,
   ),
   PhotoPose(
     id: 'pose_couple_dance',
@@ -128,6 +142,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'One hand on shoulder, turn in',
     focalHint: '1x Main',
     lightingHint: 'Golden dusk',
+    pose3d: Pose3DPreset.coupleEmbrace,
   ),
   PhotoPose(
     id: 'pose_mirror_look',
@@ -137,6 +152,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Calm direct eyes, relaxed jaw',
     focalHint: '2x Portrait',
     lightingHint: 'Diffused fill',
+    pose3d: Pose3DPreset.mirrorSelfie,
   ),
   PhotoPose(
     id: 'pose_driver_window',
@@ -146,6 +162,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Arm on door, gaze ahead',
     focalHint: '1x Main',
     lightingHint: 'Cool dusk',
+    pose3d: Pose3DPreset.carLean,
   ),
   PhotoPose(
     id: 'pose_mirror_sit',
@@ -155,6 +172,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Sit angled, eyes in glass',
     focalHint: '1x Main',
     lightingHint: 'Soft indoor',
+    pose3d: Pose3DPreset.seatedChairCross,
   ),
   PhotoPose(
     id: 'pose_mirror_leather',
@@ -164,6 +182,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Hold mirror edge, tilt chin',
     focalHint: '2x Portrait',
     lightingHint: 'Rim shadow',
+    pose3d: Pose3DPreset.mirrorSelfie,
   ),
   PhotoPose(
     id: 'pose_balcony_coat',
@@ -173,6 +192,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Hands on rail, glance side',
     focalHint: '1x Main',
     lightingHint: 'Golden side',
+    pose3d: Pose3DPreset.wallLean,
   ),
   PhotoPose(
     id: 'pose_rooftop_sit',
@@ -182,6 +202,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Relaxed posture, eyes to sky',
     focalHint: '1x Main',
     lightingHint: 'Open twilight',
+    pose3d: Pose3DPreset.seatedSteps,
   ),
   PhotoPose(
     id: 'pose_patio_coffee',
@@ -191,6 +212,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Hold warm cup, subtle smile',
     focalHint: '2x Portrait',
     lightingHint: 'Morning sun',
+    pose3d: Pose3DPreset.cafeCup,
   ),
   PhotoPose(
     id: 'pose_headlight_couple',
@@ -200,6 +222,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Pull close, chin on shoulder',
     focalHint: '1x Main',
     lightingHint: 'Warm backlight',
+    pose3d: Pose3DPreset.coupleEmbrace,
   ),
   PhotoPose(
     id: 'pose_coat_turn',
@@ -209,6 +232,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Mid-turn jacket sweep, calm eyes',
     focalHint: '1x Main',
     lightingHint: 'Overcast soft',
+    pose3d: Pose3DPreset.overShoulder,
   ),
   PhotoPose(
     id: 'pose_cafe_book',
@@ -218,15 +242,17 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Lean on palm, eyes down',
     focalHint: '2x Portrait',
     lightingHint: 'Window fill',
+    pose3d: Pose3DPreset.cafeCup,
   ),
   PhotoPose(
     id: 'pose_blazer_stand',
     title: 'Tailored Stand',
-    category: PoseCategory.portrait,
+    category: PoseCategory.standing,
     imageAsset: 'assets/images/poses/pose_blazer_stand.jpg',
     cueHint: 'Weight on back leg, sharp jaw',
     focalHint: '2x Portrait',
     lightingHint: 'Studio shade',
+    pose3d: Pose3DPreset.standingPockets,
   ),
   PhotoPose(
     id: 'pose_window_chin',
@@ -236,6 +262,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Fingers near jaw, soft eyes',
     focalHint: '2x Portrait',
     lightingHint: 'Window key',
+    pose3d: Pose3DPreset.standingContrapposto,
   ),
   PhotoPose(
     id: 'pose_alley_jacket',
@@ -245,6 +272,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Collar up, one foot forward',
     focalHint: '1x Main',
     lightingHint: 'Urban shadow',
+    pose3d: Pose3DPreset.wallLean,
   ),
   PhotoPose(
     id: 'pose_bench_relax',
@@ -254,6 +282,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Cross ankle, arm over back',
     focalHint: '1x Main',
     lightingHint: 'Dappled light',
+    pose3d: Pose3DPreset.seatedChairCross,
   ),
   PhotoPose(
     id: 'pose_neon_stand',
@@ -263,6 +292,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Hands in pockets, chin high',
     focalHint: '1x Main',
     lightingHint: 'Street glow',
+    pose3d: Pose3DPreset.standingPockets,
   ),
   PhotoPose(
     id: 'pose_sunset_turn',
@@ -272,6 +302,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Turn shoulder back into sun',
     focalHint: '2x Portrait',
     lightingHint: 'Golden rim',
+    pose3d: Pose3DPreset.overShoulder,
   ),
   PhotoPose(
     id: 'pose_couple_laugh',
@@ -281,6 +312,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Lean heads in, mid-laugh',
     focalHint: '1x Main',
     lightingHint: 'Golden hour',
+    pose3d: Pose3DPreset.coupleEmbrace,
   ),
   PhotoPose(
     id: 'pose_couple_hug',
@@ -290,6 +322,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Wrap arms, soft eyes closed',
     focalHint: '2x Portrait',
     lightingHint: 'Warm dusk',
+    pose3d: Pose3DPreset.coupleEmbrace,
   ),
   PhotoPose(
     id: 'pose_moto_lean',
@@ -299,6 +332,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Rest elbow on tank, look low',
     focalHint: '1x Main',
     lightingHint: 'Cool twilight',
+    pose3d: Pose3DPreset.carLean,
   ),
   PhotoPose(
     id: 'pose_hood_sit',
@@ -308,6 +342,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Sit lightly on fender edge',
     focalHint: '0.5x Wide',
     lightingHint: 'Overcast sky',
+    pose3d: Pose3DPreset.carLean,
   ),
   PhotoPose(
     id: 'pose_night_crosswalk',
@@ -317,6 +352,7 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Pause mid-step, glance over',
     focalHint: '1x Main',
     lightingHint: 'City lights',
+    pose3d: Pose3DPreset.overShoulder,
   ),
   PhotoPose(
     id: 'pose_chair_editorial',
@@ -326,5 +362,12 @@ const List<PhotoPose> kPhotoPoses = <PhotoPose>[
     cueHint: 'Sit sideways, arm over chair',
     focalHint: '2x Portrait',
     lightingHint: 'Directional key',
+    pose3d: Pose3DPreset.seatedChairCross,
   ),
+];
+
+/// Complete unified library of **60 curated photo poses** across 12 categories.
+const List<PhotoPose> kPhotoPoses = <PhotoPose>[
+  ...kBasePhotoPoses,
+  ...kExpandedPhotoPoses,
 ];

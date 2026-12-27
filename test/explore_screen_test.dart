@@ -58,11 +58,17 @@ void main() {
 
       await tester.tap(find.text('Poses'));
       await pumpFrames(tester);
-      expect(find.text('36 poses · Ghost'), findsOneWidget);
-      expect(find.text('Seated'), findsOneWidget);
-      expect(find.text('Mirror'), findsOneWidget);
-      expect(find.text('Over Shoulder'), findsOneWidget);
-      expect(find.text('Window Sip'), findsOneWidget);
+      expect(find.text('60'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('3D'), findsOneWidget);
+      expect(find.text('Selfie'), findsOneWidget);
+      expect(find.text('Standing'), findsOneWidget);
+      expect(find.text('Walking'), findsOneWidget);
+      expect(find.text('Graduation'), findsOneWidget);
+
+      // Toggle into 3D pose model gallery mode
+      await tester.tap(find.text('3D'));
+      await pumpFrames(tester);
 
       await tester.tap(find.text('Vault'));
       await pumpFrames(tester);
