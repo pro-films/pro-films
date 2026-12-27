@@ -36,6 +36,7 @@ void main() {
       expect(CinemaLibrary.poses.length, greaterThanOrEqualTo(1070));
       expect(find.text('Tap any pose to match it in your camera'), findsOneWidget);
       expect(find.text('Camera'), findsOneWidget);
+      expect(find.bySemanticsLabel('Random pose'), findsOneWidget);
 
       // Zero 3D options in Photos
       expect(find.text('3D'), findsNothing);

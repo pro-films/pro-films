@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +27,7 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
   bool _favoritesOnly = false;
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
+  final math.Random _rng = math.Random();
 
   @override
   void dispose() {
@@ -105,6 +108,40 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
                         ),
                       ),
                       const Spacer(),
+                      // One-tap Random Pose Shuffle from current filtered list
+                      CinemaTactilePressable(
+                        onTap: () {
+                          final List<PhotoPose> pool = poses.isNotEmpty
+                              ? poses
+                              : CinemaLibrary.poses;
+                          final PhotoPose picked =
+                              pool[_rng.nextInt(pool.length)];
+                          _openPoseCamera(context, picked);
+                        },
+                        child: Semantics(
+                          button: true,
+                          label: 'Random pose',
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: CinemaColors.surfaceElevated,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: CinemaColors.glassBorder,
+                                width: 0.8,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              LucideIcons.shuffle,
+                              size: 15,
+                              color: CinemaColors.crispOffWhite,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       // Saved Favorites filter toggle
                       CinemaTactilePressable(
                         onTap: () {

@@ -151,5 +151,37 @@ void main() {
       expect(find.text('Photo saved to CINEGUIDE'), findsOneWidget);
       expect(container.read(capturedMediaProvider).length, 1);
     });
+
+    testWidgets(
+        'handles network catalog pose (px_selfie_1) cleanly in category-smart carousel',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      late ProviderContainer container;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container = ProviderContainer(),
+          child: const MaterialApp(
+            home: CameraHudScreen(
+              shotId: 'mrp_01',
+              initialMode: CameraCaptureMode.pose,
+              initialPoseId: 'px_selfie_1',
+              enableHardwareSensors: false,
+              enableHardwareCamera: false,
+            ),
+          ),
+        ),
+      );
+      addTearDown(container.dispose);
+      await pumpFrames(tester, ms: 200);
+
+      expect(find.text('Mirror'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Start Recording'));
+      await pumpFrames(tester, ms: 220);
+      expect(find.text('Photo saved to CINEGUIDE'), findsOneWidget);
+      expect(container.read(capturedMediaProvider).length, 1);
+    });
   });
 }

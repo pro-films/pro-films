@@ -13,6 +13,7 @@ import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
 import '../../shared/widgets/character_3d_stage.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
+import '../../shared/widgets/pose_photo_image.dart';
 import 'controllers/camera_session_controller.dart';
 import 'controllers/horizon_sensor_controller.dart';
 import 'widgets/color_mood_dial.dart';
@@ -60,6 +61,7 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
   late final CinemaTemplate? _template;
   late ShotSpec _activeShot;
   late PhotoPose _activePose;
+  late final List<PhotoPose> _carouselPoses;
   late CameraCaptureMode _mode;
   late CinemaAspectRatio _activeAspect;
 
@@ -99,6 +101,11 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
         ? (CinemaLibrary.poseById(widget.initialPoseId!) ??
             CinemaLibrary.poses.first)
         : CinemaLibrary.poses.first;
+    _carouselPoses = <PhotoPose>[
+      _activePose,
+      ...CinemaLibrary.posesByCategory(_activePose.category)
+          .where((p) => p.id != _activePose.id),
+    ];
     _activeAspect = _mode == CameraCaptureMode.pose
         ? CinemaAspectRatio.vertical9x16
         : _activeShot.aspectRatio;
@@ -297,7 +304,9 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
         await ref.read(mediaVaultServiceProvider).savePhoto(
               sourcePath: photo?.path,
               title: _activePose.title,
-              fallbackPreviewAsset: _activePose.imageAsset,
+              fallbackPreviewAsset: _activePose.imageAsset.isNotEmpty
+                  ? _activePose.imageAsset
+                  : CinemaLibrary.poses.first.imageAsset,
             );
     if (!mounted) return;
 
@@ -457,21 +466,14 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                               sigmaY: _ghostBlur.clamp(0.0, 32.0),
                               tileMode: TileMode.clamp,
                             ),
-                            child: Image.asset(
-                              _activePose.imageAsset,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: double.infinity,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.shrink(),
+                            child: PosePhotoImage(
+                              pose: _activePose,
+                              cacheWidth: 1080,
                             ),
                           )
-                        : Image.asset(
-                            _activePose.imageAsset,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        : PosePhotoImage(
+                            pose: _activePose,
+                            cacheWidth: 1080,
                           ),
                   ),
                 ),
@@ -897,11 +899,11 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             physics: const BouncingScrollPhysics(),
-                            itemCount: CinemaLibrary.poses.length,
+                            itemCount: _carouselPoses.length,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(width: 8),
                             itemBuilder: (context, index) {
-                              final PhotoPose pose = CinemaLibrary.poses[index];
+                              final PhotoPose pose = _carouselPoses[index];
                               final bool selected = pose.id == _activePose.id;
                               return GestureDetector(
                                 onTap: () {
@@ -921,12 +923,9 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                                     ),
                                   ),
                                   clipBehavior: Clip.antiAlias,
-                                  child: Image.asset(
-                                    pose.imageAsset,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => const ColoredBox(
-                                      color: CinemaColors.surfaceElevated,
-                                    ),
+                                  child: PosePhotoImage(
+                                    pose: pose,
+                                    cacheWidth: 220,
                                   ),
                                 ),
                               );
