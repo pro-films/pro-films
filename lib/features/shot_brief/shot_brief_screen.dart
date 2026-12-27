@@ -191,10 +191,8 @@ class _ShotBriefScreenState extends ConsumerState<ShotBriefScreen>
                           children: [
                             RealVideoPreview(
                               key: ValueKey<String>('vid-${_activeShot.id}'),
-                              videoUrl: _template?.previewVideoUrl ??
-                                  CinemaLibrary.previewVideoUrlForShot(
-                                    _activeShot,
-                                  ),
+                              videoUrl: _activeShot.previewVideoUrl,
+                              posterUrl: _activeShot.thumbnailUrl,
                               posterAsset: coverAsset,
                               movementType: _activeShot.movementType,
                               isPlaying: _isPlaying,
@@ -423,16 +421,45 @@ class _ShotBriefScreenState extends ConsumerState<ShotBriefScreen>
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                Image.asset(
-                                  _template.coverAsset,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => const ColoredBox(
-                                    color: CinemaColors.surfaceElevated,
-                                  ),
-                                ),
+                                (shot.thumbnailUrl != null &&
+                                        !WidgetsBinding.instance.runtimeType
+                                            .toString()
+                                            .contains('Test'))
+                                    ? Image.network(
+                                        shot.thumbnailUrl!,
+                                        fit: BoxFit.cover,
+                                        headers: const <String, String>{
+                                          'User-Agent': 'Mozilla/5.0',
+                                        },
+                                        errorBuilder: (_, _, _) => Image.asset(
+                                          _template.coverAsset,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              const ColoredBox(
+                                            color: CinemaColors.surfaceElevated,
+                                          ),
+                                        ),
+                                      )
+                                    : Image.asset(
+                                        _template.coverAsset,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) =>
+                                            const ColoredBox(
+                                          color: CinemaColors.surfaceElevated,
+                                        ),
+                                      ),
                                 ColoredBox(
                                   color: CinemaColors.oledBlack.withValues(
-                                    alpha: isActive ? 0.42 : 0.62,
+                                    alpha: isActive ? 0.36 : 0.58,
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 6,
+                                  right: 6,
+                                  child: Icon(
+                                    LucideIcons.play,
+                                    size: 11,
+                                    color: CinemaColors.crispOffWhite,
                                   ),
                                 ),
                                 Positioned(

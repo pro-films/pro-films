@@ -159,7 +159,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   onChanged: (v) => setState(() => _query = v),
                   style: CinemaTypography.bodyPrimary,
                   decoration: InputDecoration(
-                    hintText: 'Search 20 cinema styles...',
+                    hintText: 'Search 10 cinema sequences...',
                     prefixIcon: const Icon(
                       LucideIcons.search,
                       size: 16,
@@ -443,9 +443,10 @@ class _VisualHeroCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Live looping HD MP4 preview with seamless poster fallback
+            // Live looping HD MP4 preview with real clip thumbnail
             RealVideoPreview(
-              videoUrl: template.previewVideoUrl,
+              videoUrl: template.shots.first.previewVideoUrl,
+              posterUrl: template.shots.first.thumbnailUrl,
               posterAsset: template.coverAsset,
               movementType: template.signatureMovement,
               showLiveBadge: true,
@@ -762,7 +763,8 @@ class _VisualShotDiceSheetState extends State<_VisualShotDiceSheet> {
             height: 220,
             child: RealVideoPreview(
               key: ValueKey<String>(_shot.id),
-              videoUrl: CinemaLibrary.previewVideoUrlForShot(_shot),
+              videoUrl: _shot.previewVideoUrl,
+              posterUrl: _shot.thumbnailUrl,
               posterAsset: cover,
               movementType: _shot.movementType,
               borderRadius: CinemaSpacing.radius18,

@@ -1,30 +1,30 @@
 import '../core/models/models.dart';
 
-/// Curated templates for:
-/// 1. Street & Urban Night (2 templates, 7 shots)
-/// 2. Coffee & Food Aesthetics (2 templates, 7 shots)
-/// 3. Solo Travel & Landscapes (2 templates, 7 shots)
+/// Hand-crafted sequences for:
+/// 1. Street & Urban Night (2 templates, 6 unique clips)
+/// 2. Coffee & Food Aesthetics (2 templates, 6 unique clips)
+/// 3. Solo Travel & Landscapes (2 templates, 6 unique clips)
 const List<CinemaTemplate> kUrbanCafeTravelTemplates = <CinemaTemplate>[
-  // ── 1A. Midnight Rain Protagonist (Featured Hero) ──────────────────────────
+  // ── 1. Midnight Rain Protagonist (Featured Hero) ───────────────────────────
   CinemaTemplate(
     id: 'tpl_midnight_rain',
     title: 'Midnight Rain Protagonist',
     subtitle: 'Wet neon asphalt, solitary pace, and dramatic anamorphic scale.',
     coverAsset: 'assets/images/scenes/midnight_rain.jpg',
-    previewVideoUrl: 'https://assets.mixkit.co/videos/4332/4332-720.mp4',
+    previewVideoUrl: 'https://assets.mixkit.co/videos/4332/4332-360.mp4',
     occasion: OccasionCategory.streetUrbanNight,
     difficulty: ShotDifficulty.intermediate,
     aspectRatio: CinemaAspectRatio.anamorphic239,
     primaryMoodId: 'tokyo_cyber',
     signatureMovement: MovementType.lowAngleTracking,
     editorialNote:
-        'Shoot right after rain while signage still mirrors cleanly across dark pavement. Expose down -0.7 EV to preserve neon color density and keep skin silhouettes moody.',
+        'Shoot right after rain while signage mirrors cleanly across dark pavement. Expose down -0.7 EV to preserve neon color density.',
     isFeaturedHero: true,
     shots: <ShotSpec>[
       ShotSpec(
         id: 'mrp_01',
         title: 'Reflection Wipe Open',
-        logline: 'Clear a dark street corner to reveal a lone silhouette standing under neon.',
+        logline: 'Clear a dark street corner to reveal glowing night signs and wet asphalt.',
         occasion: OccasionCategory.streetUrbanNight,
         movementType: MovementType.foregroundWipeReveal,
         durationSeconds: 4.5,
@@ -35,24 +35,26 @@ const List<CinemaTemplate> kUrbanCafeTravelTemplates = <CinemaTemplate>[
         speed: MovementSpeed.slowGlide,
         focalHint: FocalLengthHint.main1x,
         recommendedMoodId: 'tokyo_cyber',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/4332/4332-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/4332/4332-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
           stanceAndGrip:
-              'Two-hand horizontal cradle, elbows clamped hard against ribs, knees soft and wide.',
+              'Two-hand horizontal cradle, elbows tucked tight to ribs, knees soft.',
           startPosition:
-              '20cm behind a dark pillar or shopframe edge so 80% of the lens is occluded in black.',
+              '20cm behind a dark pillar or storefront frame edge.',
           movementPath:
-              'Weight-shift smoothly from left foot to right over 4.5s until the subject occupies the right third.',
+              'Weight-shift smoothly left-to-right over 4.5s until the neon avenue fills frame.',
           endFrame:
-              'Clean architectural edge out of frame left; subject backlight rim gleaming on right third.',
+              'Clean architectural edge out left; wet neon reflections shimmering across right.',
           quickChecklist: <String>[
-            'Lock AE/AF on the illuminated storefront sign',
+            'Lock AE/AF on the brightest illuminated sign',
             'Drop exposure compensation to -0.7 EV',
-            'Verify clean horizon before sliding out',
+            'Keep horizon locked dead flat at 0.0°',
           ],
         ),
         subjectGuide: SubjectGuide(
           characterBrief:
-              'Unbothered midnight protagonist waiting for a train that already left.',
+              'Unbothered midnight protagonist pausing beneath city rainlight.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
@@ -67,7 +69,7 @@ const List<CinemaTemplate> kUrbanCafeTravelTemplates = <CinemaTemplate>[
             ),
             TimedSubjectCue(
               timestampSeconds: 3.7,
-              action: 'Exhale visibly through the mouth and shift weight onto the back heel.',
+              action: 'Exhale visibly and shift weight calmly onto back heel.',
               hudBanner: 'CUE SUBJECT: EXHALE & SETTLE',
             ),
           ],
@@ -78,12 +80,12 @@ const List<CinemaTemplate> kUrbanCafeTravelTemplates = <CinemaTemplate>[
           ],
         ),
         proTip:
-            'Keep the foreground pillar completely unlit; a dark negative wipe blends seamlessly with a cross-cut or black intro.',
+            'Keep the foreground pillar completely unlit; a dark negative wipe edits effortlessly into any intro.',
       ),
       ShotSpec(
         id: 'mrp_02',
         title: 'Knee-Level Stride Track',
-        logline: 'Low parallel glide matching wet bootsteps and trench coat momentum.',
+        logline: 'Smooth city night follow gliding right behind the subject.',
         occasion: OccasionCategory.streetUrbanNight,
         movementType: MovementType.lowAngleTracking,
         durationSeconds: 5.0,
@@ -95,55 +97,57 @@ const List<CinemaTemplate> kUrbanCafeTravelTemplates = <CinemaTemplate>[
         speed: MovementSpeed.measuredPace,
         focalHint: FocalLengthHint.ultraWide05x,
         recommendedMoodId: 'tokyo_cyber',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/40746/40746-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/40746/40746-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
           stanceAndGrip:
-              'Invert phone so the lens array sits closest to the wet pavement; brace wrist softly.',
+              'Invert phone so lenses sit lower; bend knees for gimbal-smooth heel-to-toe roll.',
           startPosition:
-              'Side-parallel 1.5m from subject, crouching comfortably with leading foot forward.',
+              '1.5m behind subject matching shoulder height, angled slightly upward.',
           movementPath:
-              'Track laterally heel-to-toe matching exact walking speed; avoid bouncing up at each step.',
+              'Follow at constant pace for 5s keeping streetlights symmetrical overhead.',
           endFrame:
-              'Coat hem slicing through reflected amber and cyan puddles across the lower third.',
+              'Subject centered inside glowing canyon of night signage.',
           quickChecklist: <String>[
-            'Switch to 0.5x Ultra Wide for exaggerated speed',
-            'Pitch up 12° so neon signs crown the frame',
-            'Keep elbows tucked and hips gliding flat',
+            'Switch to 0.5x Ultra Wide for dramatic motion',
+            'Pitch up 12° so tall facades tower above',
+            'Keep elbows locked into torso',
           ],
         ),
         subjectGuide: SubjectGuide(
           characterBrief:
-              'Purposeful forward stride—do not rush and never glance toward the lens.',
+              'Purposeful night walk—eyes locked down the avenue, never at the lens.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Start walking straight ahead with steady, measured 70% speed steps.',
+              action: 'Walk straight forward at calm 70% speed.',
               hudBanner: 'CUE: BEGIN STEADY STRIDE',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
               timestampSeconds: 2.5,
-              action: 'Adjust collar once with your near hand without breaking pace.',
+              action: 'Brush collar once lightly without breaking stride.',
               hudBanner: 'CUE SUBJECT: TOUCH COLLAR',
             ),
             TimedSubjectCue(
               timestampSeconds: 4.3,
-              action: 'Square shoulders slightly and lengthen stride into the crosswalk.',
-              hudBanner: 'CUE SUBJECT: COMMIT THROUGH FRAME',
+              action: 'Keep walking clean into the bright crosswalk zone.',
+              hudBanner: 'CUE SUBJECT: COMMIT FORWARD',
             ),
           ],
           talentCueCardSteps: <String>[
             '1. Walk straight at slow, confident pace.',
             '2. Mid-walk, casually adjust your collar.',
-            '3. Keep eyes locked far ahead, never at lens.',
+            '3. Keep eyes ahead—never look at camera.',
           ],
         ),
         proTip:
-            'Shooting upside-down drops the lens an extra 14cm toward the puddle plane, doubling mirror reflections.',
+            'Flipping your phone upside-down drops the lens near puddles and instantly doubles street reflections.',
       ),
       ShotSpec(
         id: 'mrp_03',
         title: '180° Crosswalk Orbit',
-        logline: 'Sweeping half-circle around the subject turning city headlights into streaks.',
+        logline: 'Sweeping half-circle turning distant headlights into silky night streaks.',
         occasion: OccasionCategory.streetUrbanNight,
         movementType: MovementType.parallaxOrbit180,
         durationSeconds: 5.5,
@@ -154,1211 +158,894 @@ const List<CinemaTemplate> kUrbanCafeTravelTemplates = <CinemaTemplate>[
         speed: MovementSpeed.measuredPace,
         focalHint: FocalLengthHint.main1x,
         recommendedMoodId: 'tokyo_cyber',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/40640/40640-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/40640/40640-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
           stanceAndGrip:
-              'Two-handed wide grip held slightly forward from sternum; lock center crosshair onto subject nose.',
-          startPosition:
-              'Standing at 9 o’clock relative to the subject at a 1.8m radius.',
-          movementPath:
-              'Side-step smoothly in a true semicircle from 9 o’clock through 6 o’clock to 3 o’clock.',
-          endFrame:
-              'Subject silhouette framed cleanly against approaching distant bokeh headlights.',
+              'Wide two-hand hold straight from chest; keep subject centered throughout arc.',
+          startPosition: '9 o’clock side of subject at a 1.8m radius.',
+          movementPath: 'Side-step cleanly in a smooth half-circle to 3 o’clock.',
+          endFrame: 'Subject silhouette rim-lit against approaching bokeh traffic.',
           quickChecklist: <String>[
-            'Turn on Center Crosshair overlay',
-            'Keep feet quiet—no ankle twist at midpoint',
-            'Hold consistent 1.8m arm-to-subject radius',
+            'Maintain constant 1.8m radius',
+            'Keep feet quiet with smooth knee bend',
+            'Leave headroom for towering streetlights',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Frozen focal point as the entire street revolves around them.',
+          characterBrief: 'Still anchor while the city spins behind you.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Pause at the curb edge, shoulders angled away from traffic.',
-              hudBanner: 'CUE: FREEZE AT CURB',
+              action: 'Pause calmly at the curb facing angled away.',
+              hudBanner: 'CUE: HOLD AT CURB',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
               timestampSeconds: 2.8,
-              action: 'Slowly turn chin 45° left toward distant storefront light.',
-              hudBanner: 'CUE SUBJECT: TURN CHIN TO LIGHT',
+              action: 'Slowly turn chin 45° toward storefront glow.',
+              hudBanner: 'CUE SUBJECT: TURN TO LIGHT',
             ),
             TimedSubjectCue(
               timestampSeconds: 4.8,
-              action: 'Hold gaze steady and blink once naturally as orbit completes.',
-              hudBanner: 'CUE SUBJECT: HOLD STILL & BLINK',
+              action: 'Hold gaze steady until orbit completes.',
+              hudBanner: 'CUE SUBJECT: HOLD STILL',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Plant feet and freeze at the curb.',
-            '2. Halfway through, turn head toward the light.',
-            '3. Stay still until camera stops moving.',
+            '1. Plant feet calmly at the curb.',
+            '2. Halfway, turn head toward neon light.',
+            '3. Stay still until recording stops.',
           ],
         ),
         proTip:
-            'Strong parallax needs two depth planes: position the subject at least 10m in front of distant neon signage.',
-      ),
-      ShotSpec(
-        id: 'mrp_04',
-        title: 'Silent Departure Pull-Back',
-        logline: 'Lingering reverse glide abandoning the protagonist under an empty streetlamp.',
-        occasion: OccasionCategory.streetUrbanNight,
-        movementType: MovementType.slowPullBackReveal,
-        durationSeconds: 4.5,
-        aspectRatio: CinemaAspectRatio.anamorphic239,
-        cameraAngle: 'Eye Level / Tilt Down 4°',
-        angleCategory: AngleCategory.eyeLevel,
-        lightingCondition: LightingCondition.neonNight,
-        targetPitchDegrees: -4.0,
-        speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'moody_emerald',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Squared torso, both hands locked on phone cage edges; glance briefly behind to verify flat ground.',
-          startPosition:
-              'Medium close-up roughly 1.2m directly behind the subject’s right shoulder.',
-          movementPath:
-              'Glide slowly backward for 5 measured steps, letting the glowing lamp pool swallow the frame.',
-          endFrame:
-              'Wide isolating tableau with subject small inside the negative shadow of the street.',
-          quickChecklist: <String>[
-            'Confirm zero curbs or bollards behind you',
-            'Maintain straight rear toe-to-heel roll',
-            'Hold final frame motionless for 0.8s',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Quiet closure beat—stepping from shadow directly into the warm sodium cone.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Face away from the camera, shoulders relaxed.',
-              hudBanner: 'CUE: HOLD BACK TO LENS',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 1.8,
-              action: 'Take two slow steps straight toward the illuminated intersection.',
-              hudBanner: 'CUE SUBJECT: WALK INTO LIGHT',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.8,
-              action: 'Stop cleanly under the pool of light without looking back.',
-              hudBanner: 'CUE SUBJECT: STOP UNDER LAMP',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Face away from the camera, relaxed.',
-            '2. Take two slow steps into the pool of light.',
-            '3. Stop under the lamp—do not look back.',
-          ],
-        ),
-        proTip:
-            'Let your subject walk forward while you pull back at the same pace to multiply perceived loneliness fast.',
+            'Give at least 10m distance behind your subject to unlock rich cinematic parallax.',
       ),
     ],
   ),
 
-  // ── 1B. Editorial Street Walk ──────────────────────────────────────────────
+  // ── 2. Editorial Street Walk ───────────────────────────────────────────────
   CinemaTemplate(
     id: 'tpl_editorial_street',
     title: 'Editorial Street Walk',
-    subtitle: 'Architectural shadows, crisp whip transitions, and magazine posture.',
+    subtitle: 'City sidewalks, confident stride, and magazine street cadence.',
     coverAsset: 'assets/images/scenes/editorial_street.jpg',
-    previewVideoUrl: 'https://assets.mixkit.co/videos/134/134-720.mp4',
+    previewVideoUrl: 'https://assets.mixkit.co/videos/134/134-360.mp4',
     occasion: OccasionCategory.streetUrbanNight,
     difficulty: ShotDifficulty.essential,
-    aspectRatio: CinemaAspectRatio.vertical9x16,
-    primaryMoodId: 'moody_emerald',
-    signatureMovement: MovementType.whipPanTransition,
+    aspectRatio: CinemaAspectRatio.widescreen16x9,
+    primaryMoodId: 'noir_contrast',
+    signatureMovement: MovementType.dutchTiltLock,
     editorialNote:
-        'Built for vertical lookbooks and quick city reels. Pair concrete colonnades or crosswalk stripes with a confident 1-2-3 shot rhythm.',
+        'Use bold architectural shadow lines and keep your subject moving naturally across open crosswalks.',
     shots: <ShotSpec>[
       ShotSpec(
         id: 'esw_01',
         title: 'Concrete Dutch Lock',
-        logline: 'Canted geometric hero frame turning high-rise lines into diagonal tension.',
+        logline: 'Canted trailing follow slicing through tall urban geometry.',
         occasion: OccasionCategory.streetUrbanNight,
         movementType: MovementType.dutchTiltLock,
-        durationSeconds: 3.5,
-        aspectRatio: CinemaAspectRatio.vertical9x16,
-        cameraAngle: 'Low Chest / Dutch +14°',
-        angleCategory: AngleCategory.dutchRoll,
-        lightingCondition: LightingCondition.hardBacklight,
+        durationSeconds: 4.5,
+        aspectRatio: CinemaAspectRatio.widescreen16x9,
+        cameraAngle: 'Waist Level / Roll 14°',
+        angleCategory: AngleCategory.lowAngle,
+        lightingCondition: LightingCondition.overcastSoft,
         targetRollDegrees: 14.0,
-        speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.ultraWide05x,
-        recommendedMoodId: 'moody_emerald',
+        speed: MovementSpeed.measuredPace,
+        focalHint: FocalLengthHint.main1x,
+        recommendedMoodId: 'noir_contrast',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/134/134-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/134/134-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Plant feet wide, tilt rig clockwise until the amber HUD horizon snaps onto +14°.',
-          startPosition:
-              '2.2m ahead of subject aligned with a strong vertical building corner.',
-          movementPath:
-              'Subtle 30cm forward lean without altering the locked roll angle.',
-          endFrame:
-              'Sharp diagonal roofline bisecting frame behind the subject’s shoulder.',
+          stanceAndGrip: 'Lock wrists at 14° canted tilt matching the amber leveler.',
+          startPosition: '2m behind subject offset toward curb side.',
+          movementPath: 'Track forward at steady pace holding the exact 14° horizon angle.',
+          endFrame: 'Clean diagonal street edge guiding eye straight to subject.',
           quickChecklist: <String>[
-            'Watch the gyro horizon lock to +14° amber',
-            'Keep architectural verticals clean, no warp',
-            'Hold breath during the final 1.5s',
+            'Match live leveler to 14° amber lock',
+            'Keep trailing distance consistent',
+            'Expose slightly down for deep street shadows',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Editorial campaign stance: composed, slightly detached, sharp silhouette.',
+          characterBrief: 'Focused magazine walk through downtown rush.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Hold clean contrapposto stance leaning near the stone wall.',
-              hudBanner: 'CUE: HOLD STANCE',
+              action: 'Start walking briskly straight down the sidewalk.',
+              hudBanner: 'CUE: WALK FORWARD',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
-              timestampSeconds: 1.5,
-              action: 'Turn gaze sharply across frame left as if spotting someone.',
-              hudBanner: 'CUE SUBJECT: SNAP GAZE LEFT',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 2.8,
-              action: 'Push off wall and begin stepping past the lens.',
-              hudBanner: 'CUE SUBJECT: STEP OFF WALL',
+              timestampSeconds: 2.3,
+              action: 'Glance briefly over shoulder then look back ahead.',
+              hudBanner: 'CUE SUBJECT: QUICK GLANCE',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Stand sharp with one shoulder near wall.',
-            '2. At 1.5s, look crisply off to the left.',
-            '3. Push off and step forward to exit.',
+            '1. Walk briskly down the block.',
+            '2. Mid-walk, glance briefly over shoulder.',
+            '3. Keep moving cleanly forward.',
           ],
         ),
-        proTip:
-            'Only use a Dutch angle when the frame has bold linear architecture—otherwise it reads accidental.',
+        proTip: 'Commit to an intentional 12°–16° Dutch angle so it reads deliberate, never accidental.',
       ),
       ShotSpec(
         id: 'esw_02',
-        title: 'Crosswalk Whip Cut',
-        logline: 'Crisp rotational whip exiting the street sign straight into the next look.',
+        title: 'Tokyo Crosswalk Stride',
+        logline: 'Kinetic wide crossing capture framed among moving pedestrians.',
         occasion: OccasionCategory.streetUrbanNight,
         movementType: MovementType.whipPanTransition,
-        durationSeconds: 3.0,
-        aspectRatio: CinemaAspectRatio.vertical9x16,
-        cameraAngle: 'Chest Level / Level 0°',
-        angleCategory: AngleCategory.chestLevel,
+        durationSeconds: 4.5,
+        aspectRatio: CinemaAspectRatio.widescreen16x9,
+        cameraAngle: 'Eye Level / Level 0°',
+        angleCategory: AngleCategory.eyeLevel,
         lightingCondition: LightingCondition.overcastSoft,
-        speed: MovementSpeed.whipFast,
-        focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'moody_emerald',
+        speed: MovementSpeed.dynamicMove,
+        focalHint: FocalLengthHint.ultraWide05x,
+        recommendedMoodId: 'raw_clean',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/4231/4231-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/4231/4231-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Use your hips like a tripod fluid head—wrists frozen straight, elbows welded in.',
-          startPosition:
-              'Centered facing the subject stepping into the crosswalk stripe.',
-          movementPath:
-              'Hold steady 1.8s, then rotate trunk rapidly 90° right during the final 0.5s.',
-          endFrame:
-              'Clean horizontal motion blur ready to match-cut into Shot 03.',
+          stanceAndGrip: 'Plant feet firmly at curb edge; pivot smoothly using hips, not wrists.',
+          startPosition: 'Eye level facing approaching crosswalk crowd.',
+          movementPath: 'Track sideways with pedestrians, finishing with crisp whip-out.',
+          endFrame: 'Motion-streaked crosswalk stripes cleanly clearing right.',
           quickChecklist: <String>[
-            'Use 1/50s or natural motion blur (avoid fast shutter)',
-            'Pivot cleanly from waist, never wrists',
-            'Keep vertical tilt dead flat through the whip',
+            'Wait for green crosswalk surge',
+            'Keep shoulders level while panning',
+            'Start recording 1s before pivot',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Effortless runway pace crossing left-to-right directly toward the whip exit.',
+          characterBrief: 'Calm anchor striding straight through busy crossing.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Walk naturally into frame right on the white stripe.',
+              action: 'Step onto zebra stripes with relaxed arms.',
               hudBanner: 'CUE: ENTER CROSSWALK',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
-              timestampSeconds: 1.4,
-              action: 'Swing arms loosely and toss sunglasses/bag strap over shoulder.',
-              hudBanner: 'CUE SUBJECT: NATURAL ACCESSORY MOVE',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 2.3,
-              action: 'Hold forward walk straight as camera whips past right.',
-              hudBanner: 'CUE SUBJECT: KEEP WALKING',
+              timestampSeconds: 2.6,
+              action: 'Hold chin slightly elevated while passing center.',
+              hudBanner: 'CUE SUBJECT: CHIN UP MID-CROSS',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Enter crosswalk at confident walking speed.',
-            '2. Mid-frame, lightly adjust bag or glasses.',
-            '3. Keep walking—don’t react to the camera spin.',
+            '1. Step confidently onto the crosswalk.',
+            '2. Keep chin slightly up through the crowd.',
+            '3. Walk past the camera without stopping.',
           ],
         ),
-        proTip:
-            'Start the whip pan in the exact same direction the subject walks for an invisible speed-ramp edit.',
+        proTip: 'Shooting at 1/50s shutter speed gives passing crowds silky natural motion blur.',
       ),
       ShotSpec(
         id: 'esw_03',
-        title: 'Facade Jib Rise',
-        logline: 'Vertical boom rising from designer sneakers up through neon skyline.',
+        title: 'Sidewalk Pace Track',
+        logline: 'Measured low follow down concrete pavement catching crisp stride rhythm.',
         occasion: OccasionCategory.streetUrbanNight,
-        movementType: MovementType.craneJibTiltUp,
-        durationSeconds: 4.5,
-        aspectRatio: CinemaAspectRatio.vertical9x16,
-        cameraAngle: 'Ankle -> Eye Level / +20°',
-        angleCategory: AngleCategory.craneVertical,
-        lightingCondition: LightingCondition.neonNight,
-        targetPitchDegrees: 18.0,
-        speed: MovementSpeed.slowGlide,
+        movementType: MovementType.lowAngleTracking,
+        durationSeconds: 5.0,
+        aspectRatio: CinemaAspectRatio.widescreen16x9,
+        cameraAngle: 'Hip Level / Level 0°',
+        angleCategory: AngleCategory.lowAngle,
+        lightingCondition: LightingCondition.overcastSoft,
+        speed: MovementSpeed.measuredPace,
         focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'kodak_2383',
+        recommendedMoodId: 'noir_contrast',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/23410/23410-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/23410/23410-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Deep balanced squat; cradle phone vertically with both thumbs anchored near center.',
-          startPosition:
-              'Lens 30cm off the pavement aimed tightly at the subject’s heels.',
-          movementPath:
-              'Stand smoothly using quads while feathering top edge backward to trace full silhouette.',
-          endFrame:
-              'Subject eyes on upper third with illuminated cornice framing above.',
+          stanceAndGrip: 'Tuck elbows tight to waist and glide smoothly alongside subject.',
+          startPosition: 'Parallel 1.6m from subject’s walking line.',
+          movementPath: 'Pace straight along the concrete line matching every step.',
+          endFrame: 'Clean full-body silhouette framed inside open sidewalk negative space.',
           quickChecklist: <String>[
-            'Start fully settled at bottom height before rolling',
-            'Keep rise cadence smooth with zero knee snap',
-            'Finish with level head-space margin above hair',
+            'Walk heel-to-toe to eliminate bounce',
+            'Keep subject on trailing third',
+            'Lock focus on jacket shoulder',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Grounding pause letting the camera climb up your silhouette to reveal expression.',
+          characterBrief: 'Unrushed downtown pace—hands casual.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Shift front toe once cleanly to settle into frame.',
-              hudBanner: 'CUE: SETTLE STANCE',
+              action: 'Walk steady along the sidewalk line.',
+              hudBanner: 'CUE: STEADY WALK',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
-              timestampSeconds: 2.6,
-              action: 'Meet the camera height with a calm upward chin lift.',
-              hudBanner: 'CUE SUBJECT: LIFT CHIN TO HORIZON',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.9,
-              action: 'Give a quiet half-second glance into lens, then drift away.',
-              hudBanner: 'CUE SUBJECT: BRIEF EYE CONTACT',
+              timestampSeconds: 3.0,
+              action: 'Slip near hand calmly into pocket mid-step.',
+              hudBanner: 'CUE SUBJECT: HAND TO POCKET',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Tap front shoe subtly as shot begins.',
-            '2. Lift chin calmly toward the skyline.',
-            '3. Catch lens for half a beat, then look away.',
+            '1. Walk steadily along the line.',
+            '2. Mid-way, slip one hand in pocket.',
+            '3. Stay looking straight ahead.',
           ],
         ),
-        proTip:
-            'Keep a single bright background sign centered above the head so the tilt lands on a strong visual reward.',
+        proTip: 'Give generous lead-room in front of the walker for effortless editorial framing.',
       ),
     ],
   ),
 
-  // ── 2A. Golden Hour Coffee Ritual ──────────────────────────────────────────
+  // ── 3. Golden Hour Coffee Ritual ───────────────────────────────────────────
   CinemaTemplate(
     id: 'tpl_coffee_ritual',
     title: 'Golden Hour Coffee Ritual',
-    subtitle: 'Raking morning window light, rising espresso steam, and quiet craft.',
+    subtitle: 'Espresso tamp, silky latte pour, and slow morning calm.',
     coverAsset: 'assets/images/scenes/coffee_ritual.jpg',
-    previewVideoUrl: 'https://assets.mixkit.co/videos/3574/3574-720.mp4',
+    previewVideoUrl: 'https://assets.mixkit.co/videos/3572/3572-720.mp4',
     occasion: OccasionCategory.coffeeFoodAesthetics,
     difficulty: ShotDifficulty.essential,
     aspectRatio: CinemaAspectRatio.vertical9x16,
     primaryMoodId: 'kodak_2383',
     signatureMovement: MovementType.dollyPushIn,
     editorialNote:
-        'Always seat the subject 90° to the window so hard side light sculpts steam plumes against dark interior shadows.',
+        'Position your table perpendicular to morning window light so steam and crema glow brightly against dark café walls.',
     shots: <ShotSpec>[
       ShotSpec(
         id: 'gcr_01',
-        title: 'Overhead Table Glide',
-        logline: 'True 90° flat-lay drifting over ceramic cup, notebook, and warm sunbeams.',
-        occasion: OccasionCategory.coffeeFoodAesthetics,
-        movementType: MovementType.overheadFlatLayGlide,
-        durationSeconds: 4.0,
-        aspectRatio: CinemaAspectRatio.vertical9x16,
-        cameraAngle: 'Nadir 90° Overhead',
-        angleCategory: AngleCategory.overheadNadir,
-        lightingCondition: LightingCondition.windowDiffused,
-        targetPitchDegrees: -90.0,
-        speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'kodak_2383',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Stand tall alongside table, forearms parallel to tabletop, wrists locked flat.',
-          startPosition:
-              'Directly over the left edge of the wooden table clearing the café chair.',
-          movementPath:
-              'Glide 45cm laterally from left to right using pure shoulder hinge rotation.',
-          endFrame:
-              'Cup centered dead inside the warm diagonal sunlight slash across wood grain.',
-          quickChecklist: <String>[
-            'Clean table crumbs and align cup handle 4 o’clock',
-            'Watch overhead shadow so phone never crosses cup',
-            'Use 1x lens to keep tabletop lines straight',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Only hands enter frame—slow, intentional café ritual movements.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Keep hands just outside the bottom border holding spoon ready.',
-              hudBanner: 'CUE: HANDS STANDBY',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 1.4,
-              action: 'Reach gently inward and rotate the ceramic saucer 15° clockwise.',
-              hudBanner: 'CUE SUBJECT: TURN SAUCER',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.1,
-              action: 'Rest fingertips lightly beside the handle and freeze.',
-              hudBanner: 'CUE SUBJECT: REST FINGERS',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Wait with hands off the table edge.',
-            '2. Slowly twist the saucer 15 degrees.',
-            '3. Rest fingers calmly next to the handle.',
-          ],
-        ),
-        proTip:
-            'Slightly rotate the spoon and notebook off-axis by 10°—organic asymmetry reads warmer than sterile grids.',
-      ),
-      ShotSpec(
-        id: 'gcr_02',
-        title: 'Steam Backlight Push-In',
-        logline: 'Intimate push closing in on rising coffee vapor and downward morning gaze.',
+        title: 'Espresso Tamp Close-Up',
+        logline: 'Crisp tactile push-in on freshly pressed coffee grounds.',
         occasion: OccasionCategory.coffeeFoodAesthetics,
         movementType: MovementType.dollyPushIn,
         durationSeconds: 4.5,
         aspectRatio: CinemaAspectRatio.vertical9x16,
-        cameraAngle: 'Tabletop Eye Level / 0°',
-        angleCategory: AngleCategory.eyeLevel,
-        lightingCondition: LightingCondition.goldenHour,
-        speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.portrait2x,
-        recommendedMoodId: 'kodak_2383',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Seated across table with elbows planted flat on surface, sliding body smoothly forward.',
-          startPosition:
-              '80cm away on 2x Portrait lens compressing the window bokeh behind steam.',
-          movementPath:
-              'Push straight inward 22cm over 4.5s, tracking focus cleanly onto rim of cup.',
-          endFrame:
-              'Tight profile of eyelashes, warm ceramic rim, and bright golden wisps.',
-          quickChecklist: <String>[
-            'Tap-lock focus directly on the cup rim',
-            'Drop exposure -0.3 EV so steam sparkles cleanly',
-            'Slide wrists on cloth napkin for zero friction jitter',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Quiet first sip of the morning—unhurried breath before looking out the window.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Look down directly into the cup, cupping it softly with both hands.',
-              hudBanner: 'CUE: GAZE INTO CUP',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 2.2,
-              action: 'Slowly lift eyes toward the window light—do not look at the lens.',
-              hudBanner: 'CUE SUBJECT: EYES TO WINDOW',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.9,
-              action: 'Offer a subtle exhale and barely-there smile.',
-              hudBanner: 'CUE SUBJECT: SUBTLE EXHALE',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Hold cup warm and look straight down.',
-            '2. At 2s, lift eyes softly to the window.',
-            '3. Exhale calmly—never look at the camera.',
-          ],
-        ),
-        proTip:
-            'A dark wall or jacket behind the backlit cup multiplies steam visibility tenfold on mobile sensors.',
-      ),
-      ShotSpec(
-        id: 'gcr_03',
-        title: 'Window Frame Wipe',
-        logline: 'Soft lateral drift emerging from behind a brass lamp or chair edge.',
-        occasion: OccasionCategory.coffeeFoodAesthetics,
-        movementType: MovementType.foregroundWipeReveal,
-        durationSeconds: 3.8,
-        aspectRatio: CinemaAspectRatio.vertical9x16,
-        cameraAngle: 'Seated Chest / 0°',
+        cameraAngle: 'Counter Level / Tilt Down 15°',
         angleCategory: AngleCategory.chestLevel,
         lightingCondition: LightingCondition.windowDiffused,
+        targetPitchDegrees: -15.0,
         speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'vintage_16mm',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Crouch gently beside the adjacent table corner holding rig steady at chest height.',
-          startPosition:
-              'Tucked right behind a dark café chair back or plant leaf filling left edge.',
-          movementPath:
-              'Sway smoothly right across hips until full café vignette reveals.',
-          endFrame:
-              'Balanced two-third framing with sunlit glass on left and subject profile on right.',
-          quickChecklist: <String>[
-            'Check foreground leaf/chair blurs smoothly',
-            'Avoid harsh window blowout using AE lock',
-            'Match speed gently to Shot 02 pace',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Natural mid-morning moment turning a page while coffee sits warm nearby.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Read or rest elbows relaxed on wooden table.',
-              hudBanner: 'CUE: RELAXED POSTURE',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 1.6,
-              action: 'Lift cup smoothly two inches toward chin.',
-              hudBanner: 'CUE SUBJECT: LIFT CUP',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.0,
-              action: 'Pause with rim right below lips watching street outside.',
-              hudBanner: 'CUE SUBJECT: PAUSE & WATCH',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Sit naturally facing the warm window.',
-            '2. Smoothly lift cup toward chin mid-shot.',
-            '3. Pause and gaze softly out the glass.',
-          ],
-        ),
-        proTip:
-            'Keep foreground obstructions 15–25cm from the lens so they melt into creamy cinema bokeh instead of sharp edges.',
-      ),
-      ShotSpec(
-        id: 'gcr_04',
-        title: 'Quiet Sip Breath',
-        logline: 'Unhurried handheld closer holding golden rim-light and natural room tone.',
-        occasion: OccasionCategory.coffeeFoodAesthetics,
-        movementType: MovementType.handheldStaticBreath,
-        durationSeconds: 4.0,
-        aspectRatio: CinemaAspectRatio.vertical9x16,
-        cameraAngle: 'Eye Level / Level 0°',
-        angleCategory: AngleCategory.eyeLevel,
-        lightingCondition: LightingCondition.goldenHour,
-        speed: MovementSpeed.staticBreath,
         focalHint: FocalLengthHint.portrait2x,
         recommendedMoodId: 'kodak_2383',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/3572/3572-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/3572/3572-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Standing brace or elbow-locked hold; breathe evenly so micro-sway feels intimate, not shaky.',
-          startPosition:
-              '90cm off-axis looking across table corner.',
-          movementPath:
-              'Zero translation—hold clean composition while ambient light flickers.',
-          endFrame:
-              'Cup set back smoothly onto wooden table right on beat.',
+          stanceAndGrip: 'Anchor forearm lightly on counter edge and lean forward smoothly.',
+          startPosition: '45cm off-axis framing portafilter and tamper hands.',
+          movementPath: 'Slowly creep forward 18cm as pressure clicks down.',
+          endFrame: 'Polished steel tamper filling lower center with warm window catchlight.',
           quickChecklist: <String>[
-            'Confirm horizon reads 0.0° amber lock',
-            'Record 1 extra second of clean room sound',
-            'Keep background distractions clear of head',
+            'Tap-lock focus onto espresso basket rim',
+            'Keep ambient café audio crisp',
+            'Switch to 2x Portrait for shallow depth',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Unhurried exhale closing out the sequence with genuine calm.',
+          characterBrief: 'Calm, unhurried barista craftsmanship.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Take one genuine slow sip.',
-              hudBanner: 'CUE: TAKE SLOW SIP',
+              action: 'Rest tamper lightly atop coffee grounds.',
+              hudBanner: 'CUE: HOLD TAMPER READY',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
               timestampSeconds: 2.0,
-              action: 'Lower cup silently onto saucer without clinking loudly.',
-              hudBanner: 'CUE SUBJECT: SET CUP DOWN',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.3,
-              action: 'Let shoulders drop 1cm on a quiet exhale.',
-              hudBanner: 'CUE SUBJECT: DROP SHOULDERS',
+              action: 'Press straight down with smooth controlled twist.',
+              hudBanner: 'CUE SUBJECT: PRESS & TWIST',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Take one calm, unhurried sip.',
-            '2. Set cup gently back onto the saucer.',
-            '3. Exhale and let your shoulders relax.',
+            '1. Set tamper gently on the basket.',
+            '2. Press straight down and twist once.',
+            '3. Lift cleanly and pause 1 second.',
           ],
         ),
-        proTip:
-            'Micro-sound sells food & coffee cinema: capture the ceramic clink cleanly by muting phone notifications and standing close.',
+        proTip: 'Backlit fine coffee dust floating across dark wood gives instant café atmosphere.',
       ),
-    ],
-  ),
-
-  // ── 2B. Chef's Pass Flame & Plate ──────────────────────────────────────────
-  CinemaTemplate(
-    id: 'tpl_chefs_pass',
-    title: "Chef's Pass Flame & Plate",
-    subtitle: 'Tactile culinary heat, stainless steel reflections, and precision timing.',
-    coverAsset: 'assets/images/scenes/chefs_pass.jpg',
-    previewVideoUrl: 'https://assets.mixkit.co/videos/13261/13261-720.mp4',
-    occasion: OccasionCategory.coffeeFoodAesthetics,
-    difficulty: ShotDifficulty.intermediate,
-    aspectRatio: CinemaAspectRatio.widescreen16x9,
-    primaryMoodId: 'kodak_2383',
-    signatureMovement: MovementType.parallaxOrbit180,
-    editorialNote:
-        'Shoot close at the pass before steam dies. Keep shutter speed steady and lock white balance near 3800K so copper pans glow naturally.',
-    shots: <ShotSpec>[
       ShotSpec(
-        id: 'cfp_01',
-        title: 'Plating Nadir Glide',
-        logline: 'Crisp overhead slide following final herb garnish onto dark stoneware.',
+        id: 'gcr_02',
+        title: 'Overhead Latte Art Pour',
+        logline: 'Flat-lay glide tracking velvety microfoam pouring cleanly.',
         occasion: OccasionCategory.coffeeFoodAesthetics,
         movementType: MovementType.overheadFlatLayGlide,
-        durationSeconds: 3.5,
-        aspectRatio: CinemaAspectRatio.widescreen16x9,
-        cameraAngle: 'Nadir 90° Overhead',
+        durationSeconds: 5.0,
+        aspectRatio: CinemaAspectRatio.vertical9x16,
+        cameraAngle: 'Top-Down 90°',
         angleCategory: AngleCategory.overheadNadir,
-        lightingCondition: LightingCondition.ambientCandle,
+        lightingCondition: LightingCondition.windowDiffused,
         targetPitchDegrees: -90.0,
-        speed: MovementSpeed.measuredPace,
-        focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'kodak_2383',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Lean cleanly over stainless pass with both forearms braced firmly away from heat vents.',
-          startPosition:
-              'Aligned directly above empty right plate margin.',
-          movementPath:
-              'Smooth linear glide left-to-right synced with tweezers lowering garnish.',
-          endFrame:
-              'Symmetric centered stoneware plate glowing warm under pass lamp.',
-          quickChecklist: <String>[
-            'Wipe lens clean of grease vapor before rolling',
-            'Lock focus on stoneware texture',
-            'Keep wrists strictly horizontal',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Chef hands operating with calm, surgical economy of motion.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Hold plating tweezers hovering 10cm above plate.',
-              hudBanner: 'CUE: HOVER TWEEZERS',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 1.5,
-              action: 'Place micro-herb delicately on top peak of dish.',
-              hudBanner: 'CUE SUBJECT: DROP GARNISH',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 2.7,
-              action: 'Retract hands smoothly completely off-frame.',
-              hudBanner: 'CUE SUBJECT: CLEAR PLATE',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Hover tweezers slightly above plate.',
-            '2. Place garnish smoothly at 1.5s.',
-            '3. Pull hands cleanly out of frame.',
-          ],
-        ),
-        proTip:
-            'Matte dark ceramics absorb overhead glare and let bright sauce gloss pop dramatically.',
-      ),
-      ShotSpec(
-        id: 'cfp_02',
-        title: 'Pass Heat Orbit',
-        logline: 'Arcing parallax around sizzling cast iron with warm kitchen lights sliding behind.',
-        occasion: OccasionCategory.coffeeFoodAesthetics,
-        movementType: MovementType.parallaxOrbit180,
-        durationSeconds: 4.5,
-        aspectRatio: CinemaAspectRatio.widescreen16x9,
-        cameraAngle: 'Counter Level / +6°',
-        angleCategory: AngleCategory.lowAngle,
-        lightingCondition: LightingCondition.ambientCandle,
-        targetPitchDegrees: 6.0,
-        speed: MovementSpeed.measuredPace,
-        focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'kodak_2383',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Tight core, lens skimming 12cm above stainless edge at fixed 55cm radius from dish.',
-          startPosition:
-              'Front-left corner of plate using warm hanging bulb directly behind.',
-          movementPath:
-              'Swing smoothly 120°–180° keeping hero dish pinned dead center.',
-          endFrame:
-              'Glossy sauce highlight gleaming straight down the counter perspective.',
-          quickChecklist: <String>[
-            'Enable Center Crosshair to lock dish pivot',
-            'Drop exposure -0.5 EV for rich flame/oil highlights',
-            'Keep consistent distance so focus stays tack sharp',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Chef finishing dish with warm oil or cracked pepper inside moving parallax.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Tilt spoon smoothly ready at frame edge.',
-              hudBanner: 'CUE: SPOON READY',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 1.9,
-              action: 'Drizzle glossy glaze in one continuous figure-eight.',
-              hudBanner: 'CUE SUBJECT: DRIZZLE GLAZE',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.6,
-              action: 'Step cleanly back so plate rests solo under warm spot.',
-              hudBanner: 'CUE SUBJECT: CLEAR TO BACKGROUND',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Hold spoon loaded just out of frame.',
-            '2. Pour one slow ribbon across the dish.',
-            '3. Step smoothly back as plate glistens.',
-          ],
-        ),
-        proTip:
-            'Always film pours and drizzles at 60fps so you can conform to buttery 24fps slow motion if desired.',
-      ),
-      ShotSpec(
-        id: 'cfp_03',
-        title: 'Steam Pull-Back Service',
-        logline: 'Measured retreat revealing the finished plate sliding toward the dining room.',
-        occasion: OccasionCategory.coffeeFoodAesthetics,
-        movementType: MovementType.slowPullBackReveal,
-        durationSeconds: 4.0,
-        aspectRatio: CinemaAspectRatio.widescreen16x9,
-        cameraAngle: 'Eye Level / -4°',
-        angleCategory: AngleCategory.eyeLevel,
-        lightingCondition: LightingCondition.ambientCandle,
-        targetPitchDegrees: -4.0,
         speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.portrait2x,
+        focalHint: FocalLengthHint.main1x,
         recommendedMoodId: 'kodak_2383',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/810/810-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/810/810-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Plant feet perpendicular to counter, smoothly shift weight backward on heels.',
-          startPosition:
-              'Close over edge of gleaming plate 45cm away.',
-          movementPath:
-              'Steady 3-step retreat opening full pass geometry and chef silhouette.',
-          endFrame:
-              'Wide kitchen choreography with steaming dish sharp in foreground.',
+          stanceAndGrip: 'Hold phone completely flat parallel to ceramic rim using both hands.',
+          startPosition: '35cm above cup framing handle horizontally.',
+          movementPath: 'Drift subtly across the rim matching pour completion.',
+          endFrame: 'Symmetrical rosette glowing inside warm ceramic circle.',
           quickChecklist: <String>[
-            'Double check behind you before stepping back',
-            'Keep vertical framing steady on chef’s shoulders',
-            'Hold final half-second cleanly',
+            'Keep lens strictly parallel to tabletop',
+            'Avoid casting phone shadow across milk',
+            'Lock white balance warm',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Quiet pride of completion—wipe counter edge once, then look out into dining room.',
+          characterBrief: 'Gentle rhythmic wrist pour.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Slide plate forward 10cm toward lens along pass.',
-              hudBanner: 'CUE: PUSH PLATE FORWARD',
+              action: 'Start pouring thin stream directly into center.',
+              hudBanner: 'CUE: BEGIN POUR',
+              triggerHaptic: false,
+            ),
+            TimedSubjectCue(
+              timestampSeconds: 2.8,
+              action: 'Lower spout and sweep gently to form leaf.',
+              hudBanner: 'CUE SUBJECT: FINISH ART',
+            ),
+          ],
+          talentCueCardSteps: <String>[
+            '1. Pour thin stream cleanly in center.',
+            '2. Lower spout and pull back smoothly.',
+            '3. Pause pitcher cleanly out of frame.',
+          ],
+        ),
+        proTip: 'Rotate the cup slightly so its handle points to 4 o’clock for magazine balance.',
+      ),
+      ShotSpec(
+        id: 'gcr_03',
+        title: 'Café Table Cup Serve',
+        logline: 'Gentle landing reveal as the warm ceramic cup meets tabletop.',
+        occasion: OccasionCategory.coffeeFoodAesthetics,
+        movementType: MovementType.handheldStaticBreath,
+        durationSeconds: 4.5,
+        aspectRatio: CinemaAspectRatio.vertical9x16,
+        cameraAngle: 'Table Level / Level 0°',
+        angleCategory: AngleCategory.chestLevel,
+        lightingCondition: LightingCondition.windowDiffused,
+        speed: MovementSpeed.staticBreath,
+        focalHint: FocalLengthHint.portrait2x,
+        recommendedMoodId: 'vintage_16mm',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/3574/3574-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/3574/3574-thumb-360-0.jpg',
+        operatorGuide: OperatorGuide(
+          stanceAndGrip: 'Rest bottom edge of phone directly on coaster for rock-steady frame.',
+          startPosition: 'Eye-to-cup height looking across warm wood grain.',
+          movementPath: 'Hold completely still letting steam and hand motion carry frame.',
+          endFrame: 'Fresh cup resting on saucer in glowing window beam.',
+          quickChecklist: <String>[
+            'Wipe foreground table clean of stray crumbs',
+            'Drop exposure slightly so milk texture holds',
+            'Capture quiet clink of porcelain',
+          ],
+        ),
+        subjectGuide: SubjectGuide(
+          characterBrief: 'Unhurried morning serve.',
+          timedCues: <TimedSubjectCue>[
+            TimedSubjectCue(
+              timestampSeconds: 0.0,
+              action: 'Hold saucer just above frame edge.',
+              hudBanner: 'CUE: PREPARE SERVE',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
               timestampSeconds: 1.8,
-              action: 'Tuck kitchen towel over shoulder and stand upright.',
-              hudBanner: 'CUE SUBJECT: STAND UPRIGHT',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.2,
-              action: 'Nod subtly toward server off-camera.',
-              hudBanner: 'CUE SUBJECT: QUIET NOD',
+              action: 'Set cup down smoothly and release fingers cleanly.',
+              hudBanner: 'CUE SUBJECT: SET CUP DOWN',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Push finished plate gently forward.',
-            '2. Stand tall and tuck towel casually.',
-            '3. Give one calm nod out into the room.',
+            '1. Bring saucer down gently into frame.',
+            '2. Place softly onto the wood table.',
+            '3. Draw hand cleanly away.',
           ],
         ),
-        proTip:
-            'Keep a warm tungsten bulb between camera and chef’s back shoulder to separate dark aprons from the kitchen wall.',
+        proTip: 'Wait 1 full second after the hand leaves frame so rising steam completes the beat.',
       ),
     ],
   ),
 
-  // ── 3A. Ridge Horizon Scale Reveal ─────────────────────────────────────────
+  // ── 4. Chef's Pass Culinary ────────────────────────────────────────────────
   CinemaTemplate(
-    id: 'tpl_ridge_horizon',
-    title: 'Ridge Horizon Scale Reveal',
-    subtitle: 'Monumental open terrain, quiet solo posture, and sweeping anamorphic air.',
-    coverAsset: 'assets/images/scenes/ridge_horizon.jpg',
-    previewVideoUrl: 'https://assets.mixkit.co/videos/2385/2385-720.mp4',
-    occasion: OccasionCategory.soloTravelLandscapes,
+    id: 'tpl_chefs_pass',
+    title: "Chef's Pass Culinary",
+    subtitle: 'High-heat flames, falling seasoning, and tactile restaurant craft.',
+    coverAsset: 'assets/images/scenes/chefs_pass.jpg',
+    previewVideoUrl: 'https://assets.mixkit.co/videos/47555/47555-360.mp4',
+    occasion: OccasionCategory.coffeeFoodAesthetics,
     difficulty: ShotDifficulty.intermediate,
-    aspectRatio: CinemaAspectRatio.anamorphic239,
-    primaryMoodId: 'vintage_16mm',
-    signatureMovement: MovementType.slowPullBackReveal,
+    aspectRatio: CinemaAspectRatio.vertical9x16,
+    primaryMoodId: 'kodak_2383',
+    signatureMovement: MovementType.dollyPushIn,
     editorialNote:
-        'Resist centering the traveler too large—cinema landscapes hit hardest when the human figure occupies less than 12% of total frame height.',
+        'Shoot at 60fps in bright kitchen backlight so flames, rising smoke, and flaky salt sparkle crisply in slow motion.',
     shots: <ShotSpec>[
       ShotSpec(
-        id: 'rhs_01',
-        title: 'Summit Horizon Rise',
-        logline: 'Jib upward past wind-bent grass unveiling the ridge and solitary traveler.',
-        occasion: OccasionCategory.soloTravelLandscapes,
-        movementType: MovementType.craneJibTiltUp,
-        durationSeconds: 5.5,
-        aspectRatio: CinemaAspectRatio.anamorphic239,
-        cameraAngle: 'Ground -> Chest / +10°',
-        angleCategory: AngleCategory.craneVertical,
-        lightingCondition: LightingCondition.goldenHour,
-        targetPitchDegrees: 10.0,
-        speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.ultraWide05x,
-        recommendedMoodId: 'vintage_16mm',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Kneel securely in gravel, both hands anchored high along phone edges for wind stability.',
-          startPosition:
-              '15cm behind tall grass or dark boulder lip blocking the lower valley.',
-          movementPath:
-              'Rise steadily from knee height to overhead while leveling horizon directly on top third.',
-          endFrame:
-              'Dramatic golden valley expanding below the lone ridge silhouette.',
-          quickChecklist: <String>[
-            'Shield mic port from direct wind gusts',
-            'Lock focus on distant ridge, not foreground grass',
-            'Track horizon leveler straight to 0.0° amber',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Tiny grounded explorer drinking in quiet altitude.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Face straight into valley wind, arms relaxed beside pack straps.',
-              hudBanner: 'CUE: FACE THE VALLEY',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 2.6,
-              action: 'Rest both hands on backpack shoulder straps and lift chin.',
-              hudBanner: 'CUE SUBJECT: GRIP PACK STRAPS',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 4.5,
-              action: 'Hold rock-still while wind moves clothing naturally.',
-              hudBanner: 'CUE SUBJECT: HOLD SILHOUETTE',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Stand facing straight out into the view.',
-            '2. Mid-shot, grip your backpack straps.',
-            '3. Stay still—let wind do the movement.',
-          ],
-        ),
-        proTip:
-            'Crossing a dark foreground crest converts an ordinary handheld lift into a convincing aerial drone reveal.',
-      ),
-      ShotSpec(
-        id: 'rhs_02',
-        title: 'Vast Scale Retreat',
-        logline: 'Patient rearward pullback shrinking the traveler inside sweeping sky.',
-        occasion: OccasionCategory.soloTravelLandscapes,
-        movementType: MovementType.slowPullBackReveal,
-        durationSeconds: 5.5,
-        aspectRatio: CinemaAspectRatio.anamorphic239,
-        cameraAngle: 'Eye Level / Level 0°',
-        angleCategory: AngleCategory.eyeLevel,
-        lightingCondition: LightingCondition.goldenHour,
-        speed: MovementSpeed.slowGlide,
-        focalHint: FocalLengthHint.main1x,
-        recommendedMoodId: 'vintage_16mm',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Two-handed sternum brace; pre-walk 6 paces backward on flat trail before pressing Record.',
-          startPosition:
-              'Medium frame showing jacket texture and mountain rim.',
-          movementPath:
-              'Glide steadily back keeping traveler planted inside center-lower rule-of-thirds intersection.',
-          endFrame:
-              'Minimalist horizon slice with huge warm sky occupying upper 65%.',
-          quickChecklist: <String>[
-            'Scout footing behind you—never step blindly near edges',
-            'Use Rule of Thirds overlay for sky balance',
-            'Lock exposure -0.5 EV for cloud highlight texture',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Slow contemplative pause staring out toward far ridges.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Look softly toward horizon right.',
-              hudBanner: 'CUE: GAZE RIGHT HORIZON',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 2.5,
-              action: 'Turn head unhurriedly toward opposite valley ridge.',
-              hudBanner: 'CUE SUBJECT: SWEEP GAZE LEFT',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 4.5,
-              action: 'Take one quiet half-step closer to the view.',
-              hudBanner: 'CUE SUBJECT: STEP FORWARD',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Begin looking gently to the right ridge.',
-            '2. Slowly pan your eyes across to the left.',
-            '3. Take one small calm step forward.',
-          ],
-        ),
-        proTip:
-            'Wear a single contrasting outer shell (burnt orange, cream, or dark slate) to read effortlessly against desaturated terrain.',
-      ),
-      ShotSpec(
-        id: 'rhs_03',
-        title: 'Trail Ridge Push-In',
-        logline: 'Forward glide along narrow path closing tightly onto determined stride.',
-        occasion: OccasionCategory.soloTravelLandscapes,
+        id: 'cpc_01',
+        title: 'High-Heat Pan Toss',
+        logline: 'Punchy culinary beat catching crisp vegetables soaring over flame.',
+        occasion: OccasionCategory.coffeeFoodAesthetics,
         movementType: MovementType.dollyPushIn,
         durationSeconds: 4.5,
-        aspectRatio: CinemaAspectRatio.anamorphic239,
-        cameraAngle: 'Waist Level / Tilt Up 5°',
+        aspectRatio: CinemaAspectRatio.vertical9x16,
+        cameraAngle: 'Stove Level / Level 0°',
         angleCategory: AngleCategory.chestLevel,
-        lightingCondition: LightingCondition.hardBacklight,
-        targetPitchDegrees: 5.0,
-        speed: MovementSpeed.measuredPace,
+        lightingCondition: LightingCondition.ambientCandle,
+        speed: MovementSpeed.dynamicMove,
         focalHint: FocalLengthHint.main1x,
         recommendedMoodId: 'kodak_2383',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/47555/47555-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/47555/47555-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Ninja crouch holding phone smoothly at waist level tracking ahead directly along trail center.',
-          startPosition:
-              '4m directly behind traveler on sunlit dusty track.',
-          movementPath:
-              'Glide briskly forward closing half the distance across 4.5s.',
-          endFrame:
-              'Warm backlit dust haze haloing jacket shoulders and backpack silhouette.',
+          stanceAndGrip: 'Stay 60cm safe distance outside splash zone with locked two-hand grip.',
+          startPosition: 'Side-45° to burner framing glowing rim.',
+          movementPath: 'Push forward slightly as toss peaks overhead.',
+          endFrame: 'Golden steam erupting cleanly behind dark cast iron.',
           quickChecklist: <String>[
-            'Time shot with low sun straight behind traveler',
-            'Keep horizon razor-level',
-            'Use gentle heel-to-toe roll on uneven gravel',
+            'Expose down -0.5 EV for rich orange fire',
+            'Use 60fps for buttery slow-motion playback',
+            'Keep lens clear of direct steam haze',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Focused solo hiker climbing cleanly into bright backlit air.',
+          characterBrief: 'Dynamic confident wrist flick.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Begin steady uphill stride kicking light dust.',
-              hudBanner: 'CUE: WALK INTO SUN',
-              triggerHaptic: false,
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 2.3,
-              action: 'Brush hair or adjust cap brim once in profile.',
-              hudBanner: 'CUE SUBJECT: TOUCH CAP/HAIR',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.9,
-              action: 'Hold shoulders broad as trail bends toward crest.',
-              hudBanner: 'CUE SUBJECT: KEEP CLIMBING',
-            ),
-          ],
-          talentCueCardSteps: <String>[
-            '1. Walk steadily straight toward the sunlight.',
-            '2. Mid-way, casually brush hair or hat brim.',
-            '3. Keep stride strong all the way off-crest.',
-          ],
-        ),
-        proTip:
-            'Backlight through dust or mist turns even dry dirt trails into effortless volumetric film lighting.',
-      ),
-      ShotSpec(
-        id: 'rhs_04',
-        title: 'Still Compass Breath',
-        logline: 'Quiet locked observation letting clouds and silhouette breathe in silence.',
-        occasion: OccasionCategory.soloTravelLandscapes,
-        movementType: MovementType.handheldStaticBreath,
-        durationSeconds: 4.5,
-        aspectRatio: CinemaAspectRatio.anamorphic239,
-        cameraAngle: 'Eye Level / Level 0°',
-        angleCategory: AngleCategory.eyeLevel,
-        lightingCondition: LightingCondition.goldenHour,
-        speed: MovementSpeed.staticBreath,
-        focalHint: FocalLengthHint.portrait2x,
-        recommendedMoodId: 'vintage_16mm',
-        operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Brace elbows onto rock or pack strap; breathe softly through nose.',
-          startPosition:
-              'Off-shoulder telephoto frame compressing far peaks straight behind cheek.',
-          movementPath:
-              'Pure stillness—let foreground light and hair carry all energy.',
-          endFrame:
-              'Lingering painterly portrait frame held cleanly into fade-out.',
-          quickChecklist: <String>[
-            'Use 2x lens to pull distant mountains closer',
-            'Lock focus on subject cheek outline',
-            'Hold zero pan jitter for full 4.5s',
-          ],
-        ),
-        subjectGuide: SubjectGuide(
-          characterBrief:
-              'Final peaceful realization of arriving somewhere quiet.',
-          timedCues: <TimedSubjectCue>[
-            TimedSubjectCue(
-              timestampSeconds: 0.0,
-              action: 'Stand completely still in crisp side profile.',
-              hudBanner: 'CUE: HOLD PROFILE',
+              action: 'Shake pan low over burner heat.',
+              hudBanner: 'CUE: SAUTÉ LOW',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
               timestampSeconds: 2.0,
-              action: 'Close eyes gently for one deep breath.',
-              hudBanner: 'CUE SUBJECT: CLOSE EYES',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.6,
-              action: 'Open eyes back onto horizon with calm ease.',
-              hudBanner: 'CUE SUBJECT: OPEN TO HORIZON',
+              action: 'Deliver one high dramatic toss.',
+              hudBanner: 'CUE SUBJECT: HIGH PAN TOSS',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Hold crisp side profile facing the peaks.',
-            '2. Close your eyes for one deep slow breath.',
-            '3. Open calmly back toward the horizon.',
+            '1. Sizzle low on the flame.',
+            '2. On cue, flick one big toss upward.',
+            '3. Catch cleanly and settle.',
           ],
         ),
-        proTip:
-            'Shooting the final portrait at 2x stacks mountain ridges closer behind the subject like classic 85mm cinema.',
+        proTip: 'Dark kitchen walls behind the range make flame trails pop twice as vividly.',
+      ),
+      ShotSpec(
+        id: 'cpc_02',
+        title: 'Slow-Motion Seasoning',
+        logline: 'Tight side sweep capturing fine seasoning raining onto hot glaze.',
+        occasion: OccasionCategory.coffeeFoodAesthetics,
+        movementType: MovementType.parallaxOrbit180,
+        durationSeconds: 4.5,
+        aspectRatio: CinemaAspectRatio.vertical9x16,
+        cameraAngle: 'Eye Level / Tilt Down 10°',
+        angleCategory: AngleCategory.chestLevel,
+        lightingCondition: LightingCondition.ambientCandle,
+        targetPitchDegrees: -10.0,
+        speed: MovementSpeed.slowGlide,
+        focalHint: FocalLengthHint.portrait2x,
+        recommendedMoodId: 'kodak_2383',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/46671/46671-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/46671/46671-thumb-360-0.jpg',
+        operatorGuide: OperatorGuide(
+          stanceAndGrip: 'Elbows tucked, gentle 30° arc around chef’s hands.',
+          startPosition: 'Focused tight at plating pass height.',
+          movementPath: 'Drift left-to-right catching falling crystals against backlight.',
+          endFrame: 'Glossy crust glistening beneath overhead pass lamp.',
+          quickChecklist: <String>[
+            'Manual focus straight on center plate',
+            'Drop highlights gently so salt grains sparkle',
+            'Keep background dark and clean',
+          ],
+        ),
+        subjectGuide: SubjectGuide(
+          characterBrief: 'Deliberate elevated pinch for maximum fall time.',
+          timedCues: <TimedSubjectCue>[
+            TimedSubjectCue(
+              timestampSeconds: 0.0,
+              action: 'Hold seasoning 25cm above plate.',
+              hudBanner: 'CUE: HOLD HIGH',
+              triggerHaptic: false,
+            ),
+            TimedSubjectCue(
+              timestampSeconds: 1.8,
+              action: 'Scatter slowly left-to-right across dish.',
+              hudBanner: 'CUE SUBJECT: RAIN SEASONING',
+            ),
+          ],
+          talentCueCardSteps: <String>[
+            '1. Lift hand high above the dish.',
+            '2. Sprinkle slowly left to right.',
+            '3. Draw hand cleanly out of frame.',
+          ],
+        ),
+        proTip: 'Drop from 25cm height instead of 5cm so falling flakes catch overhead tungsten light.',
+      ),
+      ShotSpec(
+        id: 'cpc_03',
+        title: 'Final Plating Touch',
+        logline: 'Crisp slow-glide pull-back as tweezers place final garnish.',
+        occasion: OccasionCategory.coffeeFoodAesthetics,
+        movementType: MovementType.slowPullBackReveal,
+        durationSeconds: 4.5,
+        aspectRatio: CinemaAspectRatio.vertical9x16,
+        cameraAngle: 'Table Angle / Tilt Down 25°',
+        angleCategory: AngleCategory.chestLevel,
+        lightingCondition: LightingCondition.ambientCandle,
+        targetPitchDegrees: -25.0,
+        speed: MovementSpeed.slowGlide,
+        focalHint: FocalLengthHint.portrait2x,
+        recommendedMoodId: 'moody_emerald',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/13261/13261-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/13261/13261-thumb-360-0.jpg',
+        operatorGuide: OperatorGuide(
+          stanceAndGrip: 'Smooth two-hand backward slide over stainless pass counter.',
+          startPosition: 'Tight macro framing tweezers tip and glaze.',
+          movementPath: 'Retreat smoothly 25cm revealing the entire finished dish.',
+          endFrame: 'Editorial plated hero dish centered beneath warm spot.',
+          quickChecklist: <String>[
+            'Keep plate rim completely spotless',
+            'Lock focus on hero garnish',
+            'Hold final still 0.8s',
+          ],
+        ),
+        subjectGuide: SubjectGuide(
+          characterBrief: 'Precise calm final garnish.',
+          timedCues: <TimedSubjectCue>[
+            TimedSubjectCue(
+              timestampSeconds: 0.0,
+              action: 'Lower garnish gently onto peak of dish.',
+              hudBanner: 'CUE: PLACE GARNISH',
+              triggerHaptic: false,
+            ),
+            TimedSubjectCue(
+              timestampSeconds: 2.4,
+              action: 'Withdraw tweezers smoothly off frame right.',
+              hudBanner: 'CUE SUBJECT: EXIT FRAME',
+            ),
+          ],
+          talentCueCardSteps: <String>[
+            '1. Set final garnish softly on top.',
+            '2. Pause 0.5s for precision.',
+            '3. Slide hand cleanly out right.',
+          ],
+        ),
+        proTip: 'Match the final plate hold directly to a subtle bass hit or music swell.',
       ),
     ],
   ),
 
-  // ── 3B. Transit Window Solitude ────────────────────────────────────────────
+  // ── 5. Ridge Horizon Scale Reveal ──────────────────────────────────────────
   CinemaTemplate(
-    id: 'tpl_transit_solitude',
-    title: 'Transit Window Solitude',
-    subtitle: 'Passing train reflections, quiet glass geometry, and nostalgic rhythm.',
-    coverAsset: 'assets/images/scenes/transit_window.jpg',
-    previewVideoUrl: 'https://assets.mixkit.co/videos/4333/4333-720.mp4',
+    id: 'tpl_ridge_horizon',
+    title: 'Ridge Horizon Scale Reveal',
+    subtitle: 'Wind-swept peaks, alpine vistas, and tranquil forest trails.',
+    coverAsset: 'assets/images/scenes/ridge_horizon.jpg',
+    previewVideoUrl: 'https://assets.mixkit.co/videos/2385/2385-360.mp4',
     occasion: OccasionCategory.soloTravelLandscapes,
     difficulty: ShotDifficulty.essential,
-    aspectRatio: CinemaAspectRatio.widescreen16x9,
+    aspectRatio: CinemaAspectRatio.anamorphic239,
     primaryMoodId: 'moody_emerald',
-    signatureMovement: MovementType.handheldStaticBreath,
+    signatureMovement: MovementType.craneJibTiltUp,
     editorialNote:
-        'Seat the subject right against the glass so passing sunlight pulses naturally across their face while window mullions create crisp graphic frames.',
+        'Use 0.5x Ultra Wide to maximize mountain depth while anchoring a calm solo figure inside the lower third.',
     shots: <ShotSpec>[
       ShotSpec(
-        id: 'tws_01',
-        title: 'Mullion Wipe Window',
-        logline: 'Subtle slide past seat headrest revealing profile layered in passing glass reflection.',
+        id: 'rhs_01',
+        title: 'Summit Wind Stand',
+        logline: 'Quiet silhouette taking in vast mountain wind at golden light.',
         occasion: OccasionCategory.soloTravelLandscapes,
-        movementType: MovementType.foregroundWipeReveal,
+        movementType: MovementType.handheldStaticBreath,
         durationSeconds: 4.5,
-        aspectRatio: CinemaAspectRatio.widescreen16x9,
-        cameraAngle: 'Seated Eye Level / 0°',
+        aspectRatio: CinemaAspectRatio.anamorphic239,
+        cameraAngle: 'Eye Level / Level 0°',
         angleCategory: AngleCategory.eyeLevel,
+        lightingCondition: LightingCondition.goldenHour,
+        speed: MovementSpeed.staticBreath,
+        focalHint: FocalLengthHint.main1x,
+        recommendedMoodId: 'kodak_2383',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/2385/2385-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/2385/2385-thumb-360-0.jpg',
+        operatorGuide: OperatorGuide(
+          stanceAndGrip: 'Wide grounded footing braced against mountain gusts.',
+          startPosition: '1.8m off-axis showing wind sweeping across hair and jacket.',
+          movementPath: 'Hold rock steady letting natural wind motion animate the shot.',
+          endFrame: 'Peaceful open-sky profile anchored against bright horizon.',
+          quickChecklist: <String>[
+            'Shield microphone lightly from heavy gusts',
+            'Expose slightly down for cloud texture',
+            'Keep horizon razor flat',
+          ],
+        ),
+        subjectGuide: SubjectGuide(
+          characterBrief: 'Quiet relief after reaching the ridge.',
+          timedCues: <TimedSubjectCue>[
+            TimedSubjectCue(
+              timestampSeconds: 0.0,
+              action: 'Face straight into the ridge breeze.',
+              hudBanner: 'CUE: FACE WIND',
+              triggerHaptic: false,
+            ),
+            TimedSubjectCue(
+              timestampSeconds: 2.3,
+              action: 'Close eyes briefly and exhale deeply.',
+              hudBanner: 'CUE SUBJECT: BREATHE IN',
+            ),
+          ],
+          talentCueCardSteps: <String>[
+            '1. Turn face straight into the wind.',
+            '2. Lift chin slightly toward open sky.',
+            '3. Close eyes and breathe calmly.',
+          ],
+        ),
+        proTip: 'Shooting side-profile against wind movement gives instant cinematic motion even on a static lens.',
+      ),
+      ShotSpec(
+        id: 'rhs_02',
+        title: 'Alpine Ridge Sweep',
+        logline: 'Epic wide mountain expanse soaring above crisp alpine ridges.',
+        occasion: OccasionCategory.soloTravelLandscapes,
+        movementType: MovementType.craneJibTiltUp,
+        durationSeconds: 5.5,
+        aspectRatio: CinemaAspectRatio.anamorphic239,
+        cameraAngle: 'Low-to-Sky Rise',
+        angleCategory: AngleCategory.eyeLevel,
+        lightingCondition: LightingCondition.overcastSoft,
+        targetPitchDegrees: 10.0,
+        speed: MovementSpeed.slowGlide,
+        focalHint: FocalLengthHint.ultraWide05x,
+        recommendedMoodId: 'moody_emerald',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/4132/4132-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/4132/4132-thumb-360-0.jpg',
+        operatorGuide: OperatorGuide(
+          stanceAndGrip: 'Smooth vertical rise tilting up evenly over full 5.5s.',
+          startPosition: 'Start angled low across foreground rocks or grasses.',
+          movementPath: 'Lift phone upward smoothly until peaks crown center third.',
+          endFrame: 'Monumental mountain wall framed symmetrically.',
+          quickChecklist: <String>[
+            'Switch to 0.5x Ultra Wide',
+            'Lock focus on distant ridge peak',
+            'Keep horizontal roll strictly 0°',
+          ],
+        ),
+        subjectGuide: SubjectGuide(
+          characterBrief: 'Let scale carry the scene—zero sudden movement.',
+          timedCues: <TimedSubjectCue>[
+            TimedSubjectCue(
+              timestampSeconds: 0.0,
+              action: 'Wait quietly at ridge edge.',
+              hudBanner: 'CUE: HOLD RIDGE',
+              triggerHaptic: false,
+            ),
+            TimedSubjectCue(
+              timestampSeconds: 3.0,
+              action: 'Look outward across valley floor.',
+              hudBanner: 'CUE SUBJECT: GAZE OUT',
+            ),
+          ],
+          talentCueCardSteps: <String>[
+            '1. Stand calm along the rock crest.',
+            '2. Keep hands relaxed at sides.',
+            '3. Stare wide across the peaks.',
+          ],
+        ),
+        proTip: 'Always include foreground grass or rock in frame 1 to heighten massive mountain depth.',
+      ),
+      ShotSpec(
+        id: 'rhs_03',
+        title: 'Forest Trail Follow',
+        logline: 'Unhurried trail glide weaving beneath tall pine shadows.',
+        occasion: OccasionCategory.soloTravelLandscapes,
+        movementType: MovementType.dollyPushIn,
+        durationSeconds: 5.0,
+        aspectRatio: CinemaAspectRatio.anamorphic239,
+        cameraAngle: 'Chest Level / Level 0°',
+        angleCategory: AngleCategory.chestLevel,
         lightingCondition: LightingCondition.windowDiffused,
         speed: MovementSpeed.slowGlide,
         focalHint: FocalLengthHint.main1x,
         recommendedMoodId: 'moody_emerald',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/32622/32622-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/32622/32622-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Brace forearm across opposite seat backrest to dampen train vibration.',
-          startPosition:
-              'Half-hidden behind dark aisle seat wing.',
-          movementPath:
-              'Gentle 20cm lateral reveal moving cleanly into open corridor sightline.',
-          endFrame:
-              'Traveler resting cheek lightly near window glass, reflection layered over landscape.',
+          stanceAndGrip: 'Soft knee bend pacing evenly behind hiker on narrow trail.',
+          startPosition: '2.2m behind subject centering dirt path leading lines.',
+          movementPath: 'Glide smoothly forward matching steady footsteps.',
+          endFrame: 'Sunbeams cutting diagonally between tall tree trunks.',
           quickChecklist: <String>[
-            'Drop exposure -0.7 EV to hold outside scenery',
-            'Lock focus on subject eye reflection',
-            'Keep wrists supple against rail bumps',
+            'Watch roots underfoot before walking',
+            'Keep horizon level on uneven ground',
+            'Follow path curve centered',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Unwinding traveler watching telephone poles sweep rhythmically across glass.',
+          characterBrief: 'Quiet rhythmic hike into deep canopy.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Rest forehead/cheek gently near window frame.',
-              hudBanner: 'CUE: REST BY GLASS',
+              action: 'Walk calmly forward staying on dirt line.',
+              hudBanner: 'CUE: HIKE FORWARD',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
-              timestampSeconds: 2.1,
-              action: 'Blink slowly as light flashes across cheek.',
-              hudBanner: 'CUE SUBJECT: NATURAL SLOW BLINK',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.7,
-              action: 'Slip wired earphones slightly lower with one finger.',
-              hudBanner: 'CUE SUBJECT: ADJUST EARPHONE',
+              timestampSeconds: 3.0,
+              action: 'Brush fingers lightly across overhanging leaves.',
+              hudBanner: 'CUE SUBJECT: TOUCH LEAVES',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Lean gently close to the window pane.',
-            '2. Let passing landscape hold your gaze.',
-            '3. Lightly touch earphone or collar at end.',
+            '1. Walk slow and steady on the trail.',
+            '2. Lightly graze leaves along the path.',
+            '3. Keep moving deeper into the shade.',
           ],
         ),
-        proTip:
-            'Exposure compensation down -0.7 EV turns bland bright skies into painterly teal glass reflections.',
+        proTip: 'Touching branches or foliage connects human scale physically to wild scenery.',
+      ),
+    ],
+  ),
+
+  // ── 6. Coastal Sunset Escape ───────────────────────────────────────────────
+  CinemaTemplate(
+    id: 'tpl_coastal_cliff',
+    title: 'Coastal Sunset Escape',
+    subtitle: 'Sea breeze, golden surf lines, and effortless travel warmth.',
+    coverAsset: 'assets/images/scenes/coastal_cliff.jpg',
+    previewVideoUrl: 'https://assets.mixkit.co/videos/1012/1012-360.mp4',
+    occasion: OccasionCategory.soloTravelLandscapes,
+    difficulty: ShotDifficulty.essential,
+    aspectRatio: CinemaAspectRatio.anamorphic239,
+    primaryMoodId: 'kodak_2383',
+    signatureMovement: MovementType.slowPullBackReveal,
+    editorialNote:
+        'Golden hour right over water doubles warmth via mirror bounce—keep horizon cleanly aligned on the upper third.',
+    shots: <ShotSpec>[
+      ShotSpec(
+        id: 'cch_01',
+        title: 'Rocky Shoreline Walk',
+        logline: 'Tracking glide following a calm walk toward dark coastal boulders.',
+        occasion: OccasionCategory.soloTravelLandscapes,
+        movementType: MovementType.lowAngleTracking,
+        durationSeconds: 5.0,
+        aspectRatio: CinemaAspectRatio.anamorphic239,
+        cameraAngle: 'Hip Level / Level 0°',
+        angleCategory: AngleCategory.lowAngle,
+        lightingCondition: LightingCondition.goldenHour,
+        speed: MovementSpeed.slowGlide,
+        focalHint: FocalLengthHint.main1x,
+        recommendedMoodId: 'kodak_2383',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/1012/1012-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/1012/1012-thumb-360-0.jpg',
+        operatorGuide: OperatorGuide(
+          stanceAndGrip: 'Balanced two-hand cradle walking smoothly along firm wet sand.',
+          startPosition: '2m trailing slightly ocean-side.',
+          movementPath: 'Pace straight alongside surf foam matching unhurried steps.',
+          endFrame: 'Subject stepping cleanly toward rocky headland.',
+          quickChecklist: <String>[
+            'Place sea horizon on upper third line',
+            'Keep waves gently entering lower edge',
+            'Avoid abrupt tilts while stepping on sand',
+          ],
+        ),
+        subjectGuide: SubjectGuide(
+          characterBrief: 'Serene sunset beach wander.',
+          timedCues: <TimedSubjectCue>[
+            TimedSubjectCue(
+              timestampSeconds: 0.0,
+              action: 'Walk slowly near shoreline water edge.',
+              hudBanner: 'CUE: WALK SHORELINE',
+              triggerHaptic: false,
+            ),
+            TimedSubjectCue(
+              timestampSeconds: 2.8,
+              action: 'Turn gaze softly out toward ocean waves.',
+              hudBanner: 'CUE SUBJECT: LOOK TO SEA',
+            ),
+          ],
+          talentCueCardSteps: <String>[
+            '1. Stroll relaxed along wet sand.',
+            '2. Mid-way, look calmly out to sea.',
+            '3. Keep walking into the evening glow.',
+          ],
+        ),
+        proTip: 'Wet shoreline sand acts like a giant natural reflector filling shadows softly.',
       ),
       ShotSpec(
-        id: 'tws_02',
-        title: 'Corridor Depth Push',
-        logline: 'Slow forward push straight down symmetrical carriage aisle toward sunlit door.',
+        id: 'cch_02',
+        title: 'Low Ocean Wave Glide',
+        logline: 'Soaring coastal sweep hovering smoothly above rolling turquoise water.',
         occasion: OccasionCategory.soloTravelLandscapes,
         movementType: MovementType.dollyPushIn,
-        durationSeconds: 4.0,
-        aspectRatio: CinemaAspectRatio.widescreen16x9,
-        cameraAngle: 'Chest Symmetry / 0°',
-        angleCategory: AngleCategory.chestLevel,
+        durationSeconds: 4.5,
+        aspectRatio: CinemaAspectRatio.anamorphic239,
+        cameraAngle: 'Low Over Water',
+        angleCategory: AngleCategory.eyeLevel,
         lightingCondition: LightingCondition.overcastSoft,
         speed: MovementSpeed.slowGlide,
         focalHint: FocalLengthHint.ultraWide05x,
         recommendedMoodId: 'moody_emerald',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/44392/44392-360.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/44392/44392-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'One-point symmetry check: center aisle strip directly down middle crosshair.',
-          startPosition:
-              'Standing squared squarely inside middle carriage gap.',
-          movementPath:
-              'Take 3 quiet steps forward keeping vertical rails dead parallel.',
-          endFrame:
-              'Subject rising smoothly in distance framed inside glass door rectangle.',
+          stanceAndGrip: 'Steady forward glide facing open bay.',
+          startPosition: 'High overlook framing sweeping shoreline.',
+          movementPath: 'Drift forward smoothly without yaw twitch.',
+          endFrame: 'White surf curves crossing frame bottom diagonally.',
           quickChecklist: <String>[
-            'Align horizon lock precisely to 0.0°',
-            'Use Grid overlay to center vertical door frame',
-            'Walk heel-to-toe absorbing rail sway',
+            'Lock exposure on glowing sea foam',
+            'Keep horizon razor flat',
+            'Use gentle continuous drift',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Quiet departure carrying one weekender bag toward the platform light.',
+          characterBrief: 'Pure scenic breathing shot for seamless pacing.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Stand squared near carriage exit facing away.',
-              hudBanner: 'CUE: HOLD AT DOOR',
+              action: 'Pause and let crashing waves anchor the frame.',
+              hudBanner: 'CUE: SCENIC HOLD',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
-              timestampSeconds: 1.9,
-              action: 'Adjust bag strap cleanly across right shoulder.',
-              hudBanner: 'CUE SUBJECT: SET BAG STRAP',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.3,
-              action: 'Look softly through glass door toward platform.',
-              hudBanner: 'CUE SUBJECT: LOOK OUT GLASS',
+              timestampSeconds: 2.5,
+              action: 'Allow foam line to crest cleanly across lower third.',
+              hudBanner: 'CUE: LET WAVE ROLL',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Face away squarely toward carriage door.',
-            '2. Smoothly lift bag strap over shoulder.',
-            '3. Wait quietly looking out the window.',
+            '1. Hold scenery completely clean.',
+            '2. Let the wave crest softly inside frame.',
+            '3. Keep motion unbroken and serene.',
           ],
         ),
-        proTip:
-            'Center-point architectural symmetry is the fastest shortcut to unmistakable Wes Anderson / Wong Kar-wai cinema framing.',
+        proTip: 'Intercut 4s water breath shots between human beats to let travel films exhale.',
       ),
       ShotSpec(
-        id: 'tws_03',
-        title: 'Reflection Breath Lock',
-        logline: 'Lingering close-up holding quiet window double-exposure.',
+        id: 'cch_03',
+        title: 'Golden Seashore Horizon',
+        logline: 'Warm orange sunset melt settling cleanly across calm ocean sky.',
         occasion: OccasionCategory.soloTravelLandscapes,
-        movementType: MovementType.handheldStaticBreath,
-        durationSeconds: 4.5,
-        aspectRatio: CinemaAspectRatio.widescreen16x9,
+        movementType: MovementType.slowPullBackReveal,
+        durationSeconds: 5.0,
+        aspectRatio: CinemaAspectRatio.anamorphic239,
         cameraAngle: 'Eye Level / Level 0°',
         angleCategory: AngleCategory.eyeLevel,
-        lightingCondition: LightingCondition.windowDiffused,
-        speed: MovementSpeed.staticBreath,
-        focalHint: FocalLengthHint.portrait2x,
-        recommendedMoodId: 'vintage_16mm',
+        lightingCondition: LightingCondition.goldenHour,
+        speed: MovementSpeed.slowGlide,
+        focalHint: FocalLengthHint.main1x,
+        recommendedMoodId: 'kodak_2383',
+        previewVideoUrl: 'https://assets.mixkit.co/videos/2168/2168-720.mp4',
+        thumbnailUrl: 'https://assets.mixkit.co/videos/2168/2168-thumb-360-0.jpg',
         operatorGuide: OperatorGuide(
-          stanceAndGrip:
-              'Plant elbow on window ledge right beside frame edge for steady micro-movement.',
-          startPosition:
-              'Diagonal angle catching both eyes and glass reflection simultaneously.',
-          movementPath:
-              'Static hold with organic breathing through entire take.',
-          endFrame:
-              'Dusk glow softly bathing skin and outer window reflection.',
+          stanceAndGrip: 'Anchor softly and pull smoothly backward as sun touches horizon.',
+          startPosition: 'Eye level facing glowing orange sun reflection.',
+          movementPath: 'Retreat smoothly 3 quiet steps widening sunset sky.',
+          endFrame: 'Liquid amber shimmer ribbon leading straight to glowing orb.',
           quickChecklist: <String>[
-            'Clean smudges off the camera lens first',
-            'Lock focus on the reflected iris, not dirt on glass',
-            'Wait silently for ambient rail hum',
+            'Expose down -1.0 EV for rich fiery oranges',
+            'Keep sun reflection centered cleanly',
+            'Verify level horizon line',
           ],
         ),
         subjectGuide: SubjectGuide(
-          characterBrief:
-              'Unfiltered quiet interior thought before the next station arrives.',
+          characterBrief: 'Tranquil finale moment before dusk.',
           timedCues: <TimedSubjectCue>[
             TimedSubjectCue(
               timestampSeconds: 0.0,
-              action: 'Stare softly out through passing trees.',
-              hudBanner: 'CUE: SOFT WINDOW GAZE',
+              action: 'Stand softly framed against glowing sunset water.',
+              hudBanner: 'CUE: HOLD AT SUNSET',
               triggerHaptic: false,
             ),
             TimedSubjectCue(
-              timestampSeconds: 2.2,
-              action: 'Trace one fingertip lightly along cold window edge.',
-              hudBanner: 'CUE SUBJECT: TOUCH GLASS EDGE',
-            ),
-            TimedSubjectCue(
-              timestampSeconds: 3.8,
-              action: 'Exhale gently; tiny cloud fogs lower glass.',
-              hudBanner: 'CUE SUBJECT: WARM EXHALE',
+              timestampSeconds: 3.0,
+              action: 'Hold perfectly still letting sea breeze move hair.',
+              hudBanner: 'CUE SUBJECT: STILL FINALE',
             ),
           ],
           talentCueCardSteps: <String>[
-            '1. Gaze quietly at passing buildings.',
-            '2. Lightly trace the cool edge of glass.',
-            '3. Exhale calmly as the frame ends.',
+            '1. Face straight into the warm ocean glow.',
+            '2. Keep shoulders calm and relaxed.',
+            '3. Hold still as the sun melts down.',
           ],
         ),
-        proTip:
-            'Shooting obliquely into train windows eliminates lens flare and lets outside trees paint softly across skin.',
+        proTip: 'Drop exposure right onto the sun’s edge so sky gradients stay creamy orange, never clipped white.',
       ),
     ],
   ),

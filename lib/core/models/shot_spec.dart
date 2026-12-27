@@ -21,6 +21,8 @@ class ShotSpec {
     required this.operatorGuide,
     required this.subjectGuide,
     required this.proTip,
+    required this.previewVideoUrl,
+    this.thumbnailUrl,
     this.targetRollDegrees = 0.0,
     this.targetPitchDegrees = 0.0,
     this.customKinematics,
@@ -46,10 +48,18 @@ class ShotSpec {
   final OperatorGuide operatorGuide;
   final SubjectGuide subjectGuide;
   final String proTip;
+
+  /// Direct verified MP4 clip URL unique to THIS specific shot.
+  final String previewVideoUrl;
+
+  /// Distinct real video-frame thumbnail URL for THIS specific shot.
+  final String? thumbnailUrl;
+
   final ShotBlockingKinematics? customKinematics;
 
   /// Tabular formatted duration like `04.5s`.
-  String get formattedDuration => '${durationSeconds.toStringAsFixed(1).padLeft(4, '0')}s';
+  String get formattedDuration =>
+      '${durationSeconds.toStringAsFixed(1).padLeft(4, '0')}s';
 
   /// Compact timecode string like `00:04.5`.
   String get formattedTimecodeTotal {

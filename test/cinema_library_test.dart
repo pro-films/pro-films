@@ -6,28 +6,30 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CinemaLibrary integrity', () {
-    test('covers all 6 occasion categories with at least 2 templates each', () {
+    test('covers all 6 occasion categories with at least 1 template each', () {
       expect(CinemaLibrary.occasions.length, 6);
       for (final occasion in CinemaLibrary.occasions) {
         final list = CinemaLibrary.templatesByOccasion(occasion);
         expect(
           list.length,
-          greaterThanOrEqualTo(2),
-          reason: '${occasion.label} must have >= 2 templates',
+          greaterThanOrEqualTo(1),
+          reason: '${occasion.label} must have >= 1 template',
         );
       }
     });
 
-    test('contains >= 20 templates with 3-5 unique shots each', () {
-      expect(CinemaLibrary.templates.length, 20);
-      expect(CinemaLibrary.allShots.length, 66);
+    test('contains 10 curated templates with 3 distinct working clips each (30 unique shots)', () {
+      expect(CinemaLibrary.templates.length, 10);
+      expect(CinemaLibrary.allShots.length, 30);
 
       final seenShotIds = <String>{};
+      final seenShotVideos = <String>{};
+      final seenShotThumbs = <String>{};
       for (final template in CinemaLibrary.templates) {
         expect(
           template.shots.length,
-          inInclusiveRange(3, 5),
-          reason: '${template.title} must contain 3-5 shots',
+          3,
+          reason: '${template.title} must contain 3 distinct clips',
         );
         expect(template.totalDurationSeconds, greaterThan(0));
         expect(CinemaLibrary.moodById(template.primaryMoodId).id, template.primaryMoodId);
@@ -37,6 +39,20 @@ void main() {
             seenShotIds.add(shot.id),
             isTrue,
             reason: 'Duplicate shot ID found: ${shot.id}',
+          );
+          expect(shot.previewVideoUrl, startsWith('https://assets.mixkit.co/videos/'));
+          expect(shot.previewVideoUrl, endsWith('.mp4'));
+          expect(
+            seenShotVideos.add(shot.previewVideoUrl),
+            isTrue,
+            reason: 'Duplicate clip video URL found: ${shot.previewVideoUrl}',
+          );
+          expect(shot.thumbnailUrl, isNotNull);
+          expect(shot.thumbnailUrl, startsWith('https://assets.mixkit.co/videos/'));
+          expect(
+            seenShotThumbs.add(shot.thumbnailUrl!),
+            isTrue,
+            reason: 'Duplicate clip thumbnail URL found: ${shot.thumbnailUrl}',
           );
         }
       }

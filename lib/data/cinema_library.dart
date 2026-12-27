@@ -4,14 +4,12 @@ import '../core/models/models.dart';
 import 'camera_movements_data.dart';
 import 'color_moods_data.dart';
 import 'photo_poses_data.dart';
-import 'templates_expansion.dart';
 import 'templates_portraits_motors_events.dart';
 import 'templates_urban_cafe_travel.dart';
 
 export 'camera_movements_data.dart';
 export 'color_moods_data.dart';
 export 'photo_poses_data.dart';
-export 'templates_expansion.dart';
 export 'templates_portraits_motors_events.dart';
 export 'templates_urban_cafe_travel.dart';
 
@@ -25,17 +23,16 @@ abstract final class CinemaLibrary {
   /// All 10 signature camera movements with Bezier trajectories & HUD guides.
   static const List<CameraMovementSpec> movements = kCameraMovements;
 
-  /// All 6 calibrated live LUT presets (`ColorFilter.matrix`).
+  /// All 12 calibrated live LUT presets (`ColorFilter.matrix`).
   static const List<ColorMoodPreset> colorMoods = kColorMoodPresets;
 
-  /// All 20 curated multi-shot templates (3–4 shots each = 66 total shots).
+  /// All 10 hand-crafted multi-shot templates (3 distinct clips each = 30 unique shots).
   static const List<CinemaTemplate> templates = <CinemaTemplate>[
     ...kUrbanCafeTravelTemplates,
     ...kPortraitsMotorsEventsTemplates,
-    ...kExpansionTemplates,
   ];
 
-  /// All 70 curated visually verified photo poses for the live pose camera.
+  /// Complete curated Photo Pose library (70 offline + 1,000+ categorized online).
   static const List<PhotoPose> poses = kPhotoPoses;
 
   /// Lookup pose by ID.
@@ -62,17 +59,10 @@ abstract final class CinemaLibrary {
     return featuredTemplate.coverAsset;
   }
 
-  /// Resolve the HD looping MP4 preview URL associated with a given [ShotSpec].
-  static String previewVideoUrlForShot(ShotSpec shot) {
-    for (final tpl in templates) {
-      if (tpl.shots.any((s) => s.id == shot.id)) {
-        return tpl.previewVideoUrl;
-      }
-    }
-    return featuredTemplate.previewVideoUrl;
-  }
+  /// Resolve the unique HD looping MP4 preview URL owned by this [ShotSpec].
+  static String previewVideoUrlForShot(ShotSpec shot) => shot.previewVideoUrl;
 
-  /// The primary hero template displayed at the top of the Cinema Deck.
+  /// The primary hero template displayed at the top of the Videos tab.
   static CinemaTemplate get featuredTemplate => templates.firstWhere(
         (t) => t.isFeaturedHero,
         orElse: () => templates.first,
@@ -120,7 +110,7 @@ abstract final class CinemaLibrary {
         .toList(growable: false);
   }
 
-  /// Multi-facet filter powering the Idea Vault & search bar.
+  /// Multi-facet filter powering search & filtering.
   static List<ShotSpec> filterShots({
     MovementType? movement,
     AngleCategory? angle,
