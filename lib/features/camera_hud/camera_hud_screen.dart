@@ -21,36 +21,25 @@ import 'widgets/horizon_leveler_overlay.dart';
 import 'widgets/morphing_shutter_button.dart';
 import 'widgets/top_pacing_rail_overlay.dart';
 
-/// Camera capture mode: **Video** (with blurred faceless 3D motion ghost) or
-/// **Pose** (with full-screen blurred photo reference and/or 3D pose model).
-enum CameraCaptureMode { video, pose }
-
-/// Pose overlay display style in Pose mode.
-enum PoseOverlayStyle {
-  photo('Photo'),
-  model3d('3D Model'),
-  both('Both');
-
-  const PoseOverlayStyle(this.label);
-  final String label;
-}
+/// Camera capture mode: **Photo** (default full-screen real-photo pose guide)
+/// or **Video** (with blurred faceless 3D motion ghost).
+enum CameraCaptureMode { pose, video }
 
 /// Redesigned **Unified Pro Camera Viewfinder**.
+/// - **Photo Mode (Primary):** Live camera feed + **edge-to-edge transparent
+///   pose photo** (0–100% opacity, 0–30 blur, one-tap horizontal Mirror flip,
+///   zero circular cutout) + swipeable pose carousel + saves directly to
+///   phone's **`CINEGUIDE`** album/folder.
 /// - **Video Mode:** Live camera feed + softly **blurred faceless 3D character
 ///   ghost** + glowing level dash + 3-2-1 countdown + top pacing rail + saves
 ///   recorded clips directly to phone's **`CINEGUIDE`** album/folder.
-/// - **Pose Mode:** Live camera feed + **edge-to-edge transparent pose photo
-///   and/or faceless 3D pose model** (0–100% ghost opacity, 0–30 blur, zero
-///   circular cutout) + swipeable pose carousel + saves photos directly to
-///   phone's **`CINEGUIDE`** album/folder.
 class CameraHudScreen extends ConsumerStatefulWidget {
   const CameraHudScreen({
     super.key,
     required this.shotId,
     this.templateId,
-    this.initialMode = CameraCaptureMode.video,
+    this.initialMode = CameraCaptureMode.pose,
     this.initialPoseId,
-    this.initialPoseOverlayStyle = PoseOverlayStyle.photo,
     this.enableHardwareSensors = true,
     this.enableHardwareCamera = true,
   });
@@ -59,7 +48,6 @@ class CameraHudScreen extends ConsumerStatefulWidget {
   final String? templateId;
   final CameraCaptureMode initialMode;
   final String? initialPoseId;
-  final PoseOverlayStyle initialPoseOverlayStyle;
   final bool enableHardwareSensors;
   final bool enableHardwareCamera;
 
@@ -85,7 +73,7 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
   double _ghostOpacity = 0.48;
   double _ghostBlur = 12.0;
   bool _ghostScreenGlow = true;
-  late PoseOverlayStyle _poseOverlayStyle;
+  bool _mirrorPoseGhost = false;
 
   late final CameraSessionController _cameraController;
   late final HorizonSensorController _horizonController;
@@ -102,7 +90,6 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
     WidgetsBinding.instance.addObserver(this);
 
     _mode = widget.initialMode;
-    _poseOverlayStyle = widget.initialPoseOverlayStyle;
     _template = widget.templateId != null
         ? CinemaLibrary.templateById(widget.templateId!)
         : null;
@@ -455,13 +442,14 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
               blurSigma: _ghostBlur,
               screenGlow: _ghostScreenGlow,
             )
-          else if (_ghostOpacity > 0.01) ...[
-            if (_poseOverlayStyle == PoseOverlayStyle.photo ||
-                _poseOverlayStyle == PoseOverlayStyle.both)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Opacity(
-                    opacity: _ghostOpacity.clamp(0.0, 1.0),
+          else if (_ghostOpacity > 0.01)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: _ghostOpacity.clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scaleX: _mirrorPoseGhost ? -1.0 : 1.0,
+                    scaleY: 1.0,
                     child: _ghostBlur > 0.1
                         ? ImageFiltered(
                             imageFilter: ImageFilter.blur(
@@ -488,21 +476,7 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                   ),
                 ),
               ),
-            if (_poseOverlayStyle == PoseOverlayStyle.model3d ||
-                _poseOverlayStyle == PoseOverlayStyle.both)
-              Positioned.fill(
-                child: Pose3DCameraGhostOverlay(
-                  pose: _activePose,
-                  opacity: _poseOverlayStyle == PoseOverlayStyle.both
-                      ? (_ghostOpacity * 0.92).clamp(0.0, 1.0)
-                      : _ghostOpacity,
-                  blurSigma: _poseOverlayStyle == PoseOverlayStyle.both
-                      ? (_ghostBlur * 0.35)
-                      : _ghostBlur,
-                  screenGlow: _ghostScreenGlow,
-                ),
-              ),
-          ],
+            ),
 
           // 3. Soft Cinema Gate Mask (only pure black bars, no grid clutter)
           CompositionFrameOverlay(
@@ -577,16 +551,16 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _TopModeTab(
+                                  label: 'Photo',
+                                  active: _mode == CameraCaptureMode.pose,
+                                  onTap: () =>
+                                      _switchMode(CameraCaptureMode.pose),
+                                ),
+                                _TopModeTab(
                                   label: 'Video',
                                   active: _mode == CameraCaptureMode.video,
                                   onTap: () =>
                                       _switchMode(CameraCaptureMode.video),
-                                ),
-                                _TopModeTab(
-                                  label: 'Pose',
-                                  active: _mode == CameraCaptureMode.pose,
-                                  onTap: () =>
-                                      _switchMode(CameraCaptureMode.pose),
                                 ),
                               ],
                             ),
@@ -834,7 +808,7 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                           onClose: () => setState(() => _showMoodDial = false),
                         ),
 
-                      // Pose cue pill + Photo/3D/Both toggle + carousel (in Pose Mode)
+                      // Pose cue pill + one-tap Mirror flip + carousel (in Photo Mode)
                       if (_mode == CameraCaptureMode.pose) ...[
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
@@ -866,57 +840,53 @@ class _CameraHudScreenState extends ConsumerState<CameraHudScreen>
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.all(2.5),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xA608080A),
-                                  borderRadius: CinemaSpacing.radiusPill,
-                                  border: Border.all(
-                                    color: CinemaColors.glassBorder,
-                                    width: 0.75,
+                              GestureDetector(
+                                onTap: () {
+                                  CinemaHaptics.tick();
+                                  setState(() =>
+                                      _mirrorPoseGhost = !_mirrorPoseGhost);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
                                   ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: PoseOverlayStyle.values.map((s) {
-                                    final bool selected =
-                                        _poseOverlayStyle == s;
-                                    final String shortLabel = switch (s) {
-                                      PoseOverlayStyle.photo => 'Photo',
-                                      PoseOverlayStyle.model3d => '3D',
-                                      PoseOverlayStyle.both => 'Both',
-                                    };
-                                    return GestureDetector(
-                                      onTap: () {
-                                        CinemaHaptics.tick();
-                                        setState(() => _poseOverlayStyle = s);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 9,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: selected
-                                              ? CinemaColors.cinemaAmber
-                                              : const Color(0x00000000),
-                                          borderRadius:
-                                              CinemaSpacing.radiusPill,
-                                        ),
-                                        child: Text(
-                                          shortLabel,
-                                          style: CinemaTypography.bodyPrimary
-                                              .copyWith(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: selected
-                                                ? CinemaColors.oledBlack
-                                                : CinemaColors.crispOffWhite,
-                                          ),
+                                  decoration: BoxDecoration(
+                                    color: _mirrorPoseGhost
+                                        ? CinemaColors.cinemaAmber
+                                        : const Color(0xA608080A),
+                                    borderRadius: CinemaSpacing.radiusPill,
+                                    border: Border.all(
+                                      color: _mirrorPoseGhost
+                                          ? CinemaColors.cinemaAmber
+                                          : CinemaColors.glassBorder,
+                                      width: 0.75,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        LucideIcons.flipHorizontal2,
+                                        size: 12.5,
+                                        color: _mirrorPoseGhost
+                                            ? CinemaColors.oledBlack
+                                            : CinemaColors.crispOffWhite,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'Mirror',
+                                        style: CinemaTypography.bodyPrimary
+                                            .copyWith(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: _mirrorPoseGhost
+                                              ? CinemaColors.oledBlack
+                                              : CinemaColors.crispOffWhite,
                                         ),
                                       ),
-                                    );
-                                  }).toList(growable: false),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],

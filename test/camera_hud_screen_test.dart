@@ -60,8 +60,8 @@ void main() {
       addTearDown(container.dispose);
       await pumpFrames(tester, ms: 200);
 
+      expect(find.text('Photo'), findsOneWidget);
       expect(find.text('Video'), findsOneWidget);
-      expect(find.text('Pose'), findsOneWidget);
 
       // Toggle off countdown for immediate record
       await tester.tap(find.text('3s'));
@@ -107,16 +107,16 @@ void main() {
       addTearDown(container.dispose);
       await pumpFrames(tester, ms: 220);
 
-      // Ensure no circular vignette ShaderMask wraps the full-screen pose ghost
+      // Ensure no circular vignette ShaderMask and zero 3D toggle in Photo mode
       expect(find.byType(ShaderMask), findsNothing);
       expect(find.text('Photo'), findsOneWidget);
-      expect(find.text('3D'), findsOneWidget);
-      expect(find.text('Both'), findsOneWidget);
+      expect(find.text('Video'), findsOneWidget);
+      expect(find.text('3D'), findsNothing);
+      expect(find.text('Both'), findsNothing);
+      expect(find.text('Mirror'), findsOneWidget);
 
-      // Switch to 3D Pose Model and Both overlay styles
-      await tester.tap(find.text('3D'));
-      await pumpFrames(tester, ms: 120);
-      await tester.tap(find.text('Both'));
+      // Tap one-tap Mirror flip
+      await tester.tap(find.text('Mirror'));
       await pumpFrames(tester, ms: 120);
 
       // Open Ghost opacity + blur controls + Clear/Dreamy/Mist presets

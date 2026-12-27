@@ -16,8 +16,8 @@ void main() {
     await tester.pump(Duration(milliseconds: ms));
   }
 
-  group('CINEGUIDE 2.0 HomeShell & Visual Feed', () {
-    testWidgets('renders visual Cinema feed, occasion pills, and floating dock',
+  group('CINEGUIDE 6.0 Photo-First HomeShell', () {
+    testWidgets('launches directly on Photos tab with 70 verified poses and zero 3D toggle',
         (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -26,51 +26,63 @@ void main() {
       await tester.pumpWidget(buildApp());
       await pumpFrames(tester);
 
+      // Photos is the primary first tab
+      expect(find.text('Photos'), findsAtLeastNWidgets(2));
+      expect(find.text('Videos'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
+      expect(find.text('70'), findsOneWidget);
+      expect(find.text('Tap any pose to match it in your camera'), findsOneWidget);
+      expect(find.text('Camera'), findsOneWidget);
+
+      // Zero 3D options in Photos
+      expect(find.text('3D'), findsNothing);
+
+      // Friendly pose categories
+      expect(find.text('Selfie'), findsOneWidget);
+      expect(find.text('Standing'), findsOneWidget);
+      expect(find.text('Walking'), findsAtLeastNWidgets(1));
+      expect(find.text('Seated'), findsOneWidget);
+
+      // Filter by Graduation and favorite a pose
+      final Finder chipStrip = find.byType(ListView).first;
+      await tester.drag(chipStrip, const Offset(-320, 0));
+      await pumpFrames(tester, ms: 200);
+      await tester.tap(find.text('Graduation'));
+      await pumpFrames(tester);
+      expect(find.text('8'), findsOneWidget);
+      expect(find.text('Diploma Smile'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Favorite Diploma Smile'));
+      await pumpFrames(tester);
+      await tester.tap(find.bySemanticsLabel('Saved poses'));
+      await pumpFrames(tester);
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('Diploma Smile'), findsOneWidget);
+    });
+
+    testWidgets('switches cleanly to Videos tab and Saved tab', (tester) async {
+      await tester.pumpWidget(buildApp());
+      await pumpFrames(tester);
+
+      await tester.tap(find.text('Videos'));
+      await pumpFrames(tester);
       expect(find.text('CINEGUIDE'), findsOneWidget);
       expect(find.text('Midnight Rain Protagonist'), findsOneWidget);
       expect(find.text('Shoot Sequence'), findsOneWidget);
-      expect(find.text('Cinema'), findsOneWidget);
-      expect(find.text('Poses'), findsAtLeastNWidgets(1));
-      expect(find.text('Vault'), findsOneWidget);
-    });
-
-    testWidgets('filters Cinema feed via pill chips and opens visual dice',
-        (tester) async {
-      await tester.pumpWidget(buildApp());
-      await pumpFrames(tester);
 
       await tester.tap(find.text('Coffee'));
       await pumpFrames(tester);
       expect(find.text('Golden Hour Coffee Ritual'), findsAtLeastNWidgets(1));
-      expect(find.text('Midnight Rain Protagonist'), findsNothing);
 
       // Visual Shot Idea Dice
       await tester.tap(find.bySemanticsLabel('Random shot'));
       await pumpFrames(tester, ms: 380);
       expect(find.text('Shuffle'), findsOneWidget);
       expect(find.text('Open Shot'), findsOneWidget);
-    });
-
-    testWidgets('switches cleanly to Poses gallery and Vault tab',
-        (tester) async {
-      await tester.pumpWidget(buildApp());
+      Navigator.of(tester.element(find.text('Shuffle'))).pop();
       await pumpFrames(tester);
 
-      await tester.tap(find.text('Poses'));
-      await pumpFrames(tester);
-      expect(find.text('60'), findsOneWidget);
-      expect(find.text('Photos'), findsOneWidget);
-      expect(find.text('3D'), findsOneWidget);
-      expect(find.text('Selfie'), findsOneWidget);
-      expect(find.text('Standing'), findsOneWidget);
-      expect(find.text('Walking'), findsOneWidget);
-      expect(find.text('Graduation'), findsOneWidget);
-
-      // Toggle into 3D pose model gallery mode
-      await tester.tap(find.text('3D'));
-      await pumpFrames(tester);
-
-      await tester.tap(find.text('Vault'));
+      await tester.tap(find.text('Saved'));
       await pumpFrames(tester);
       expect(find.text('Album: CINEGUIDE'), findsOneWidget);
       expect(find.text('No takes yet'), findsOneWidget);

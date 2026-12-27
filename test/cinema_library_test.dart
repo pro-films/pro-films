@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cineguide/core/models/models.dart';
 import 'package:cineguide/data/cinema_library.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,7 +134,7 @@ void main() {
       expect(random.id, isNot('gcr_01'));
     });
 
-    test('every template has a unique HD MP4 URL and all 60 photo poses are valid', () {
+    test('every template has a unique HD MP4 URL and all 70 photo poses are unique and exist', () {
       final seenVideoUrls = <String>{};
       for (final template in CinemaLibrary.templates) {
         expect(template.coverAsset, startsWith('assets/images/scenes/'));
@@ -149,13 +151,20 @@ void main() {
         );
       }
 
-      expect(CinemaLibrary.poses.length, 60);
+      expect(CinemaLibrary.poses.length, 70);
       final seenPoseIds = <String>{};
+      final seenAssets = <String>{};
       for (final pose in CinemaLibrary.poses) {
         expect(seenPoseIds.add(pose.id), isTrue);
+        expect(seenAssets.add(pose.imageAsset), isTrue,
+            reason: 'Duplicate pose image asset: ${pose.imageAsset}');
         expect(pose.imageAsset, startsWith('assets/images/poses/'));
         expect(pose.imageAsset, endsWith('.jpg'));
         expect(pose.cueHint, isNotEmpty);
+        final file = File(pose.imageAsset);
+        expect(file.existsSync(), isTrue, reason: 'Missing file ${pose.imageAsset}');
+        expect(file.lengthSync(), greaterThan(15000),
+            reason: 'Corrupt/tiny file ${pose.imageAsset}');
       }
 
       expect(PoseCategory.values.length, 12);

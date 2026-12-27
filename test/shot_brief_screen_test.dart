@@ -13,6 +13,10 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: CineGuideApp()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
+    // Navigate to Videos tab (Photos is now Tab 0)
+    await tester.tap(find.text('Videos'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Shoot Sequence'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 420));

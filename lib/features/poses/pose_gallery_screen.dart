@@ -7,11 +7,11 @@ import '../../core/models/models.dart';
 import '../../core/theme/theme.dart';
 import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
-import '../../shared/widgets/character_3d_stage.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
 
-/// Visual **Photo Pose Studio** — browse curated real-photo poses and tap any
-/// shot to open it softly blurred straight inside the live camera viewfinder.
+/// Primary **Photo Pose Guide** home screen — 100% real, visually verified
+/// pose photography with zero 3D clutter, quick favorite saving, instant
+/// search, category filtering, and one-tap live camera overlay.
 class PoseGalleryScreen extends ConsumerStatefulWidget {
   const PoseGalleryScreen({super.key});
 
@@ -21,7 +21,7 @@ class PoseGalleryScreen extends ConsumerStatefulWidget {
 
 class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
   bool _showSearch = false;
-  bool _show3DModels = false;
+  bool _favoritesOnly = false;
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
 
@@ -33,30 +33,30 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
 
   void _openPoseCamera(BuildContext context, PhotoPose pose) {
     CinemaHaptics.actionCue();
-    final String styleQuery = _show3DModels ? '?style=3d' : '';
-    context.push('/camera/pose/${pose.id}$styleQuery');
+    context.push('/camera/pose/${pose.id}');
   }
 
   @override
   Widget build(BuildContext context) {
     final PoseCategory? selected = ref.watch(selectedPoseCategoryProvider);
+    final Set<String> favorites = ref.watch(favoritePoseIdsProvider);
     final List<PhotoPose> basePoses = ref.watch(filteredPosesProvider);
     final String q = _query.trim().toLowerCase();
-    final List<PhotoPose> poses = q.isEmpty
-        ? basePoses
-        : basePoses
-            .where(
-              (p) => '${p.title} ${p.cueHint} ${p.category.label}'
-                  .toLowerCase()
-                  .contains(q),
-            )
-            .toList(growable: false);
+
+    final List<PhotoPose> poses = basePoses.where((p) {
+      if (_favoritesOnly && !favorites.contains(p.id)) return false;
+      if (q.isEmpty) return true;
+      return '${p.title} ${p.cueHint} ${p.category.label}'
+          .toLowerCase()
+          .contains(q);
+    }).toList(growable: false);
 
     return SafeArea(
       bottom: false,
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
+          // Friendly two-line photo-first header (spacious on 390px phones)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -65,135 +65,169 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
                 CinemaSpacing.md,
                 CinemaSpacing.xs,
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Poses', style: CinemaTypography.heroTitle),
-                  const Spacer(),
-                  CinemaTactilePressable(
-                    onTap: () {
-                      CinemaHaptics.tick();
-                      setState(() {
-                        _showSearch = !_showSearch;
-                        if (!_showSearch) {
-                          _searchController.clear();
-                          _query = '';
-                        }
-                      });
-                    },
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: CinemaColors.surfaceElevated,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: CinemaColors.glassBorder,
-                          width: 0.75,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Photos',
+                          style: CinemaTypography.heroTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        _showSearch ? LucideIcons.x : LucideIcons.search,
-                        size: 16,
-                        color: CinemaColors.crispOffWhite,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: CinemaColors.surfaceElevated,
-                      borderRadius: CinemaSpacing.radiusPill,
-                      border: Border.all(
-                        color: CinemaColors.glassBorder,
-                        width: 0.75,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            CinemaHaptics.tick();
-                            setState(() => _show3DModels = false);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: !_show3DModels
-                                  ? CinemaColors.crispOffWhite
-                                  : const Color(0x00000000),
-                              borderRadius: CinemaSpacing.radiusPill,
-                            ),
-                            child: Text(
-                              'Photos',
-                              style: CinemaTypography.bodyPrimary.copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: !_show3DModels
-                                    ? CinemaColors.oledBlack
-                                    : CinemaColors.mutedTitanium,
-                              ),
-                            ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: CinemaColors.surfaceElevated,
+                          borderRadius: CinemaSpacing.radiusPill,
+                          border: Border.all(
+                            color: CinemaColors.glassBorder,
+                            width: 0.75,
                           ),
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            CinemaHaptics.tick();
-                            setState(() => _show3DModels = true);
-                          },
+                        child: Text(
+                          '${poses.length}',
+                          style: CinemaTypography.bodySecondary.copyWith(
+                            fontSize: 11.5,
+                            color: CinemaColors.crispOffWhite,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      // Saved Favorites filter toggle
+                      CinemaTactilePressable(
+                        onTap: () {
+                          CinemaHaptics.tick();
+                          setState(() => _favoritesOnly = !_favoritesOnly);
+                        },
+                        child: Semantics(
+                          button: true,
+                          label: 'Saved poses',
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
+                            width: 36,
+                            height: 36,
                             decoration: BoxDecoration(
-                              color: _show3DModels
+                              color: _favoritesOnly
                                   ? CinemaColors.cinemaAmber
-                                  : const Color(0x00000000),
-                              borderRadius: CinemaSpacing.radiusPill,
-                            ),
-                            child: Text(
-                              '3D',
-                              style: CinemaTypography.bodyPrimary.copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: _show3DModels
-                                    ? CinemaColors.oledBlack
-                                    : CinemaColors.mutedTitanium,
+                                  : CinemaColors.surfaceElevated,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: _favoritesOnly
+                                    ? CinemaColors.cinemaAmber
+                                    : CinemaColors.glassBorder,
+                                width: 0.8,
                               ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              LucideIcons.heart,
+                              size: 16,
+                              color: _favoritesOnly
+                                  ? CinemaColors.oledBlack
+                                  : CinemaColors.crispOffWhite,
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 8),
+                      // Instant search toggle
+                      CinemaTactilePressable(
+                        onTap: () {
+                          CinemaHaptics.tick();
+                          setState(() {
+                            _showSearch = !_showSearch;
+                            if (!_showSearch) {
+                              _searchController.clear();
+                              _query = '';
+                            }
+                          });
+                        },
+                        child: Semantics(
+                          button: true,
+                          label: 'Search poses',
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: CinemaColors.surfaceElevated,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: CinemaColors.glassBorder,
+                                width: 0.8,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              _showSearch ? LucideIcons.x : LucideIcons.search,
+                              size: 16,
+                              color: CinemaColors.crispOffWhite,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: CinemaColors.surfaceElevated,
-                      borderRadius: CinemaSpacing.radiusPill,
-                      border: Border.all(
-                        color: CinemaColors.glassBorder,
-                        width: 0.75,
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Tap any pose to match it in your camera',
+                          style: CinemaTypography.bodySecondary.copyWith(
+                            fontSize: 12.5,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      '${poses.length}',
-                      style: CinemaTypography.bodySecondary.copyWith(
-                        fontSize: 11.5,
-                        color: CinemaColors.crispOffWhite,
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(width: 8),
+                      // Quick one-tap Camera CTA
+                      CinemaTactilePressable(
+                        onTap: () {
+                          final PhotoPose target = poses.isNotEmpty
+                              ? poses.first
+                              : CinemaLibrary.poses.first;
+                          _openPoseCamera(context, target);
+                        },
+                        child: Container(
+                          height: 34,
+                          padding: const EdgeInsets.symmetric(horizontal: 13),
+                          decoration: const BoxDecoration(
+                            color: CinemaColors.crispOffWhite,
+                            borderRadius: CinemaSpacing.radiusPill,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                LucideIcons.camera,
+                                size: 13.5,
+                                color: CinemaColors.oledBlack,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Camera',
+                                style: CinemaTypography.bodyPrimary.copyWith(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: CinemaColors.oledBlack,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
@@ -247,7 +281,9 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
               ),
             ),
 
-          // Category pills
+          const SliverToBoxAdapter(child: SizedBox(height: 8)),
+
+          // Friendly category chips
           SliverToBoxAdapter(
             child: SizedBox(
               height: 36,
@@ -286,29 +322,79 @@ class _PoseGalleryScreenState extends ConsumerState<PoseGalleryScreen> {
 
           const SliverToBoxAdapter(child: SizedBox(height: CinemaSpacing.md)),
 
-          // Clean 2-column full-bleed pose cards
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: CinemaSpacing.md),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.68,
+          if (poses.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 0, 32, 120),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: CinemaColors.surfaceElevated,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: CinemaColors.glassBorder,
+                          width: 1.0,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        _favoritesOnly ? LucideIcons.heart : LucideIcons.search,
+                        size: 24,
+                        color: CinemaColors.mutedTitanium,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      _favoritesOnly ? 'No saved poses yet' : 'No matching poses',
+                      style: CinemaTypography.cardTitle,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _favoritesOnly
+                          ? 'Tap the heart on any pose to save it here for fast access.'
+                          : 'Try a different keyword or category.',
+                      style: CinemaTypography.bodySecondary,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final PhotoPose pose = poses[index];
-                  return _PoseCard(
-                    pose: pose,
-                    show3DModel: _show3DModels,
-                    onTap: () => _openPoseCamera(context, pose),
-                  );
-                },
-                childCount: poses.length,
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: CinemaSpacing.md),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.68,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final PhotoPose pose = poses[index];
+                    final bool isFav = favorites.contains(pose.id);
+                    return _PoseCard(
+                      pose: pose,
+                      isFavorite: isFav,
+                      onToggleFavorite: () {
+                        CinemaHaptics.tick();
+                        ref
+                            .read(favoritePoseIdsProvider.notifier)
+                            .toggle(pose.id);
+                      },
+                      onTap: () => _openPoseCamera(context, pose),
+                    );
+                  },
+                  childCount: poses.length,
+                ),
               ),
             ),
-          ),
 
           SliverToBoxAdapter(
             child: SizedBox(
@@ -372,12 +458,14 @@ class _PosePill extends StatelessWidget {
 class _PoseCard extends StatelessWidget {
   const _PoseCard({
     required this.pose,
-    required this.show3DModel,
+    required this.isFavorite,
+    required this.onToggleFavorite,
     required this.onTap,
   });
 
   final PhotoPose pose;
-  final bool show3DModel;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
   final VoidCallback onTap;
 
   @override
@@ -398,52 +486,89 @@ class _PoseCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (show3DModel)
-              Pose3DCardPreview(pose: pose)
-            else
-              Image.asset(
-                pose.imageAsset,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const ColoredBox(
-                  color: CinemaColors.surfaceElevated,
-                ),
+            Image.asset(
+              pose.imageAsset,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const ColoredBox(
+                color: CinemaColors.surfaceElevated,
               ),
+            ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: <Color>[
+                    Color(0x28060608),
                     Color(0x00000000),
                     Color(0x14060608),
-                    Color(0xD8060608),
+                    Color(0xE0060608),
                   ],
-                  stops: <double>[0.0, 0.50, 1.0],
+                  stops: <double>[0.0, 0.25, 0.55, 1.0],
                 ),
               ),
             ),
+            // Top-left favorite heart button
+            Positioned(
+              top: 9,
+              left: 9,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onToggleFavorite,
+                child: Semantics(
+                  button: true,
+                  label: 'Favorite ${pose.title}',
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: isFavorite
+                          ? CinemaColors.cinemaAmber
+                          : const Color(0x99060608),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isFavorite
+                            ? CinemaColors.cinemaAmber
+                            : CinemaColors.glassBorder,
+                        width: 0.75,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      LucideIcons.heart,
+                      size: 13.5,
+                      color: isFavorite
+                          ? CinemaColors.oledBlack
+                          : CinemaColors.crispOffWhite,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Top-right subtle category badge
             Positioned(
               top: 10,
               right: 10,
               child: Container(
-                width: 30,
-                height: 30,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0x99060608),
-                  shape: BoxShape.circle,
+                  borderRadius: CinemaSpacing.radiusPill,
                   border: Border.all(
                     color: CinemaColors.glassBorder,
-                    width: 0.75,
+                    width: 0.65,
                   ),
                 ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  LucideIcons.camera,
-                  size: 14,
-                  color: CinemaColors.crispOffWhite,
+                child: Text(
+                  pose.category.label,
+                  style: CinemaTypography.bodyPrimary.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
+            // Bottom title + exact pose cue
             Positioned(
               left: 12,
               right: 12,
@@ -454,7 +579,7 @@ class _PoseCard extends StatelessWidget {
                 children: [
                   Text(
                     pose.title,
-                    style: CinemaTypography.cardTitle.copyWith(fontSize: 15.5),
+                    style: CinemaTypography.cardTitle.copyWith(fontSize: 15),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -462,10 +587,10 @@ class _PoseCard extends StatelessWidget {
                   Text(
                     pose.cueHint,
                     style: CinemaTypography.bodySecondary.copyWith(
-                      fontSize: 11.5,
-                      color: CinemaColors.crispOffWhite.withValues(alpha: 0.78),
+                      fontSize: 11.2,
+                      color: CinemaColors.crispOffWhite.withValues(alpha: 0.80),
                     ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],

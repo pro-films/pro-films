@@ -35,7 +35,7 @@ abstract final class CinemaLibrary {
     ...kExpansionTemplates,
   ];
 
-  /// All 36 curated editorial photo poses for the blurred-pose camera studio.
+  /// All 70 curated visually verified photo poses for the live pose camera.
   static const List<PhotoPose> poses = kPhotoPoses;
 
   /// Lookup pose by ID.

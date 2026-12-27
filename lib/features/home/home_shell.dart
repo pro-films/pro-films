@@ -8,7 +8,8 @@ import '../explore/explore_screen.dart';
 import '../poses/pose_gallery_screen.dart';
 import '../vault/media_vault_screen.dart';
 
-/// Floating dark frosted tab shell uniting **Cinema**, **Poses**, and **Vault**.
+/// Floating dark frosted tab shell uniting **Photos** (primary first tab),
+/// **Videos**, and **Saved**.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.initialIndex = 0});
 
@@ -45,8 +46,8 @@ class _HomeShellState extends State<HomeShell> {
           IndexedStack(
             index: _index,
             children: const <Widget>[
-              ExploreScreen(),
               PoseGalleryScreen(),
+              ExploreScreen(),
               MediaVaultScreen(),
             ],
           ),
@@ -74,20 +75,20 @@ class _HomeShellState extends State<HomeShell> {
                   child: Row(
                     children: [
                       _DockItem(
-                        icon: LucideIcons.clapperboard,
-                        label: 'Cinema',
+                        icon: LucideIcons.camera,
+                        label: 'Photos',
                         isSelected: _index == 0,
                         onTap: () => _selectTab(0),
                       ),
                       _DockItem(
-                        icon: LucideIcons.personStanding,
-                        label: 'Poses',
+                        icon: LucideIcons.clapperboard,
+                        label: 'Videos',
                         isSelected: _index == 1,
                         onTap: () => _selectTab(1),
                       ),
                       _DockItem(
                         icon: LucideIcons.folderOpen,
-                        label: 'Vault',
+                        label: 'Saved',
                         isSelected: _index == 2,
                         onTap: () => _selectTab(2),
                       ),

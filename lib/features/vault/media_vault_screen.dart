@@ -51,7 +51,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
               ),
               child: Row(
                 children: [
-                  Text('Vault', style: CinemaTypography.heroTitle),
+                  Text('Saved', style: CinemaTypography.heroTitle),
                   const Spacer(),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -162,10 +162,8 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
                     const SizedBox(height: 20),
                     CinemaTactilePressable(
                       onTap: () {
-                        final tpl = CinemaLibrary.featuredTemplate;
-                        context.push(
-                          '/camera/video/${tpl.shots.first.id}?templateId=${tpl.id}',
-                        );
+                        final pose = CinemaLibrary.poses.first;
+                        context.push('/camera/pose/${pose.id}');
                       },
                       child: Container(
                         height: 44,

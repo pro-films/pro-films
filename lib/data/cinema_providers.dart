@@ -207,6 +207,26 @@ final filteredPosesProvider = Provider<List<PhotoPose>>((ref) {
   return CinemaLibrary.posesByCategory(category);
 });
 
+// ── Saved / Favorite Photo Poses ─────────────────────────────────────────────
+
+class FavoritePosesNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => <String>{};
+
+  void toggle(String poseId) {
+    final next = Set<String>.from(state);
+    if (!next.add(poseId)) {
+      next.remove(poseId);
+    }
+    state = Set<String>.unmodifiable(next);
+  }
+}
+
+final favoritePoseIdsProvider =
+    NotifierProvider<FavoritePosesNotifier, Set<String>>(
+  FavoritePosesNotifier.new,
+);
+
 // ── Phone Media Vault (CINEGUIDE Folder / Album) ─────────────────────────────
 
 final mediaVaultServiceProvider = Provider<MediaVaultService>(
