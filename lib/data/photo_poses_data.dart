@@ -1,5 +1,8 @@
 import '../core/models/photo_pose.dart';
 import 'photo_poses_expansion.dart';
+import 'poses_catalog_part1.dart';
+import 'poses_catalog_part2.dart';
+import 'poses_catalog_part3.dart';
 
 /// Base forty-three visually audited photo poses with exact descriptions
 /// matching every bundled JPEG photograph.
@@ -417,9 +420,12 @@ const List<PhotoPose> kBasePhotoPoses = <PhotoPose>[
   ),
 ];
 
-/// Complete unified library of **70 unique, visually audited photo poses**
-/// across 12 categories.
+/// Complete unified library of **1,117 unique, categorized human photo poses**
+/// across 12 categories (70 bundled offline + 1,047 curated Pexels photos).
 const List<PhotoPose> kPhotoPoses = <PhotoPose>[
   ...kBasePhotoPoses,
   ...kExpandedPhotoPoses,
+  ...kCatalogPosesPart1,
+  ...kCatalogPosesPart2,
+  ...kCatalogPosesPart3,
 ];

@@ -1,3 +1,5 @@
+import 'package:cineguide/core/models/models.dart';
+import 'package:cineguide/data/cinema_library.dart';
 import 'package:cineguide/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +32,8 @@ void main() {
       expect(find.text('Photos'), findsAtLeastNWidgets(2));
       expect(find.text('Videos'), findsOneWidget);
       expect(find.text('Saved'), findsOneWidget);
-      expect(find.text('70'), findsOneWidget);
+      expect(find.text('${CinemaLibrary.poses.length}'), findsOneWidget);
+      expect(CinemaLibrary.poses.length, greaterThanOrEqualTo(1070));
       expect(find.text('Tap any pose to match it in your camera'), findsOneWidget);
       expect(find.text('Camera'), findsOneWidget);
 
@@ -49,7 +52,10 @@ void main() {
       await pumpFrames(tester, ms: 200);
       await tester.tap(find.text('Graduation'));
       await pumpFrames(tester);
-      expect(find.text('8'), findsOneWidget);
+      expect(
+        find.text('${CinemaLibrary.posesByCategory(PoseCategory.graduation).length}'),
+        findsOneWidget,
+      );
       expect(find.text('Diploma Smile'), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Favorite Diploma Smile'));

@@ -150,7 +150,7 @@ void main() {
       expect(random.id, isNot('gcr_01'));
     });
 
-    test('every template has a unique HD MP4 URL and all 70 photo poses are unique and exist', () {
+    test('every template has a unique HD MP4 URL and all 1,070+ photo poses are unique and valid', () {
       final seenVideoUrls = <String>{};
       for (final template in CinemaLibrary.templates) {
         expect(template.coverAsset, startsWith('assets/images/scenes/'));
@@ -167,28 +167,38 @@ void main() {
         );
       }
 
-      expect(CinemaLibrary.poses.length, 70);
+      expect(CinemaLibrary.poses.length, greaterThanOrEqualTo(1070));
       final seenPoseIds = <String>{};
-      final seenAssets = <String>{};
+      final seenKeys = <String>{};
+      int localCount = 0;
+      int networkCount = 0;
       for (final pose in CinemaLibrary.poses) {
-        expect(seenPoseIds.add(pose.id), isTrue);
-        expect(seenAssets.add(pose.imageAsset), isTrue,
-            reason: 'Duplicate pose image asset: ${pose.imageAsset}');
-        expect(pose.imageAsset, startsWith('assets/images/poses/'));
-        expect(pose.imageAsset, endsWith('.jpg'));
+        expect(seenPoseIds.add(pose.id), isTrue, reason: 'Dup id ${pose.id}');
+        expect(seenKeys.add(pose.uniqueImageKey), isTrue,
+            reason: 'Dup image ${pose.uniqueImageKey}');
         expect(pose.cueHint, isNotEmpty);
-        final file = File(pose.imageAsset);
-        expect(file.existsSync(), isTrue, reason: 'Missing file ${pose.imageAsset}');
-        expect(file.lengthSync(), greaterThan(15000),
-            reason: 'Corrupt/tiny file ${pose.imageAsset}');
+        if (pose.isNetwork) {
+          expect(pose.imageUrl, startsWith('https://images.pexels.com/'));
+          networkCount++;
+        } else {
+          expect(pose.imageAsset, startsWith('assets/images/poses/'));
+          expect(pose.imageAsset, endsWith('.jpg'));
+          final file = File(pose.imageAsset);
+          expect(file.existsSync(), isTrue, reason: 'Missing file ${pose.imageAsset}');
+          expect(file.lengthSync(), greaterThan(15000),
+              reason: 'Corrupt/tiny file ${pose.imageAsset}');
+          localCount++;
+        }
       }
+      expect(localCount, 70);
+      expect(networkCount, greaterThanOrEqualTo(1000));
 
       expect(PoseCategory.values.length, 12);
       for (final category in PoseCategory.values) {
         expect(
           CinemaLibrary.posesByCategory(category).length,
-          greaterThanOrEqualTo(3),
-          reason: '${category.label} must have >= 3 poses',
+          greaterThanOrEqualTo(50),
+          reason: '${category.label} must have >= 50 poses',
         );
       }
     });

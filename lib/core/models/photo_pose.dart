@@ -19,12 +19,16 @@ enum PoseCategory {
 
 /// Curated real-photo pose reference that opens directly inside the live
 /// camera so users can match the exact angle and posture.
+///
+/// Supports both bundled offline assets ([imageAsset]) and high-volume
+/// categorized Pexels photography ([imageUrl]).
 class PhotoPose {
   const PhotoPose({
     required this.id,
     required this.title,
     required this.category,
-    required this.imageAsset,
+    this.imageAsset = '',
+    this.imageUrl,
     required this.cueHint,
     required this.focalHint,
     required this.lightingHint,
@@ -34,9 +38,14 @@ class PhotoPose {
   final String title;
   final PoseCategory category;
   final String imageAsset;
+  final String? imageUrl;
 
-  /// Friendly 4–6 word pose tip accurately matching the photo.
+  /// Friendly pose tip accurately describing the photo.
   final String cueHint;
   final String focalHint;
   final String lightingHint;
+
+  bool get isNetwork => imageUrl != null && imageUrl!.isNotEmpty;
+
+  String get uniqueImageKey => isNetwork ? imageUrl! : imageAsset;
 }

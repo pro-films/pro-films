@@ -8,6 +8,7 @@ import '../../core/theme/theme.dart';
 import '../../data/cinema_library.dart';
 import '../../data/cinema_providers.dart';
 import '../../shared/widgets/cinema_tactile_pressable.dart';
+import '../../shared/widgets/pose_photo_image.dart';
 
 /// Primary **Photo Pose Guide** home screen — 100% real, visually verified
 /// pose photography with zero 3D clutter, quick favorite saving, instant
@@ -486,12 +487,9 @@ class _PoseCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              pose.imageAsset,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const ColoredBox(
-                color: CinemaColors.surfaceElevated,
-              ),
+            PosePhotoImage(
+              pose: pose,
+              cacheWidth: 520,
             ),
             const DecoratedBox(
               decoration: BoxDecoration(
